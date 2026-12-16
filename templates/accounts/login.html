@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12 sm:py-16">
+  <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-lg p-6 sm:p-8">
+    <div class="text-center mb-6">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--sv-ink-900)]">Welcome back</h1>
+      <p class="text-sm text-[var(--sv-ink-500)] mt-1">Log in to your Sahayvo account to manage bookings and jobs.</p>
+    </div>
+
+    <form method="post" action="{% url 'accounts:login' %}" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div role="alert" class="mb-4 px-4 py-3 rounded-xl bg-[var(--sv-danger-bg)] text-[var(--sv-danger)] border border-[var(--sv-danger)]/30 text-sm font-medium">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "includes/form_field.html" with field=form.username %}
+      {% include "includes/form_field.html" with field=form.password %}
+
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <button type="submit" class="w-full py-3 px-4 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] hover:bg-[var(--sv-forest-800)] text-white transition-colors cursor-pointer mt-2">
+        Log in
+      </button>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-[var(--sv-line)] text-center text-sm text-[var(--sv-ink-500)] space-y-2">
+      <p>New to Sahayvo? <a href="{% url 'accounts:register' %}" class="font-semibold text-[var(--sv-accent-text)] hover:underline">Create an account</a></p>
+      <p>Offering local services? <a href="{% url 'accounts:register' %}?role=worker" class="font-semibold text-[var(--sv-accent-text)] hover:underline">Join as a provider</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

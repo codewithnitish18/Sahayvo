@@ -1,0 +1,8 @@
+# Sahayvo - Python 3.12+ dependencies (Django 5.2 LTS + PostgreSQL)
+Django>=5.2,<5.3
+psycopg[binary]>=3.2
+dj-database-url>=2.3
+djangorestframework>=3.15
+pillow>=11.0
+python-dotenv>=1.0
+coverage>=7.6

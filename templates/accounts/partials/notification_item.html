@@ -1,0 +1,37 @@
+<li id="sv-notif-{{ n.pk }}" class="p-4 sm:px-6 flex items-start justify-between gap-4 hover:bg-[var(--sv-surface-sunken)]/50 transition-colors">
+  <a href="{% url 'accounts:notification_open' n.pk %}" class="flex items-start gap-3.5 flex-1 min-w-0">
+    <span class="w-10 h-10 rounded-xl grid place-items-center shrink-0 {% if not n.is_read %}bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)]{% else %}bg-[var(--sv-surface-sunken)] text-[var(--sv-ink-500)]{% endif %}">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </span>
+    <div class="min-w-0">
+      <p class="text-sm text-[var(--sv-ink-900)] {% if not n.is_read %}font-semibold{% endif %}">{{ n.message }}</p>
+      <p class="text-xs text-[var(--sv-ink-500)] mt-1">
+        <time datetime="{{ n.created_at|date:'c' }}">{{ n.created_at|date:"j M Y, g:i A" }}</time> · {{ n.created_at|timesince }} ago
+      </p>
+    </div>
+  </a>
+
+  <div class="flex items-center gap-2 shrink-0">
+    {% if not n.is_read %}
+      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-ochre-100)] text-[var(--sv-ochre-700)]">Unread</span>
+      <form method="post" action="{% url 'accounts:notification_mark_read' n.pk %}" hx-post="{% url 'accounts:notification_mark_read' n.pk %}" hx-target="#sv-notif-{{ n.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--sv-line-strong)] text-[var(--sv-ink-700)] hover:bg-[var(--sv-surface-sunken)] cursor-pointer">
+          Mark read
+        </button>
+      </form>
+    {% else %}
+      <span class="sr-only">Read</span>
+    {% endif %}
+  </div>
+</li>
+
+{% if oob_badge %}
+  {% if unread_count %}
+    <span id="sv-notif-badge" hx-swap-oob="outerHTML" class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[11px] font-bold grid place-items-center tabular-nums">{{ unread_count }}</span>
+  {% else %}
+    <span id="sv-notif-badge" hx-swap-oob="outerHTML" class="hidden"></span>
+  {% endif %}
+{% endif %}

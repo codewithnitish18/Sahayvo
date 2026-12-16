@@ -1,0 +1,183 @@
+<header class="sticky top-0 z-40 border-b border-[var(--sv-line)] bg-[var(--sv-surface)]">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" aria-label="Main navigation">
+    <div class="flex items-center gap-8">
+      <a href="{% url 'dashboard:landing' %}" aria-label="Sahayvo home" class="inline-flex items-center gap-2.5 font-extrabold text-xl tracking-tight text-[var(--sv-ink-900)] no-underline">
+        <span class="sv-brand-mark w-8 h-8 rounded-[10px] bg-[var(--sv-forest-700)] text-white grid place-items-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span>Sahay<span class="text-[var(--sv-accent-text)]">vo</span></span>
+      </a>
+
+      <ul class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <li>
+          <a href="{% url 'workers:search' %}" class="px-3 py-2 rounded-lg transition-colors {% if request.resolver_match.url_name == 'search' %}text-[var(--sv-accent-text)] bg-[var(--sv-forest-50)]{% else %}text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]{% endif %}">
+            Find providers
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'services:categories' %}" class="px-3 py-2 rounded-lg transition-colors {% if request.resolver_match.url_name == 'categories' %}text-[var(--sv-accent-text)] bg-[var(--sv-forest-50)]{% else %}text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]{% endif %}">
+            Services
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'dashboard:trust_explained' %}" class="px-3 py-2 rounded-lg transition-colors {% if request.resolver_match.url_name == 'trust_explained' %}text-[var(--sv-accent-text)] bg-[var(--sv-forest-50)]{% else %}text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]{% endif %}">
+            Trust Score
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+          {% if active_view == 'worker' %}
+            <li><a href="{% url 'dashboard:worker' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">Dashboard</a></li>
+            <li><a href="{% url 'bookings:requests' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">Jobs</a></li>
+          {% elif active_view == 'admin' %}
+            <li><a href="{% url 'dashboard:admin' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">Admin dashboard</a></li>
+            <li><a href="{% url 'admin:index' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">Django Admin</a></li>
+          {% else %}
+            <li><a href="{% url 'dashboard:customer' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">Dashboard</a></li>
+            <li><a href="{% url 'bookings:mine' %}" class="px-3 py-2 rounded-lg text-[var(--sv-ink-700)] hover:text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-50)]">My bookings</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="hidden lg:flex items-center gap-2.5">
+      {% if user.is_authenticated %}
+        {% if dual_role %}
+          <form method="post" action="{% if active_view == 'worker' %}{% url 'accounts:switch_view' 'customer' %}{% else %}{% url 'accounts:switch_view' 'worker' %}{% endif %}">
+            {% csrf_token %}
+            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)] hover:bg-[var(--sv-forest-100)] cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
+              </svg>
+              {% if active_view == 'worker' %}Switch to customer view{% else %}Switch to provider view{% endif %}
+            </button>
+          </form>
+        {% endif %}
+
+        <div class="relative">
+          <button type="button" data-dropdown-toggle="sv-notif-menu" aria-expanded="false" aria-label="Notifications, {{ unread_count }} unread" class="relative w-10 h-10 rounded-[10px] grid place-items-center text-[var(--sv-ink-700)] hover:bg-[var(--sv-surface-sunken)] cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            {% if unread_count %}
+              <span id="sv-notif-badge" class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[11px] font-bold grid place-items-center tabular-nums">{{ unread_count }}</span>
+            {% else %}
+              <span id="sv-notif-badge" class="hidden"></span>
+            {% endif %}
+          </button>
+          <div id="sv-notif-menu" class="hidden absolute right-0 mt-2 w-80 max-w-[92vw] rounded-xl bg-[var(--sv-surface-raised)] border border-[var(--sv-line)] shadow-xl overflow-hidden z-50">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--sv-line)]">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--sv-ink-500)]">Notifications</span>
+              <a href="{% url 'accounts:notifications' %}" class="text-xs font-semibold text-[var(--sv-accent-text)] hover:underline">View all</a>
+            </div>
+            <div class="divide-y divide-[var(--sv-line)]">
+              {% for n in recent_notifications %}
+                <a href="{% url 'accounts:notification_open' n.pk %}" class="block px-4 py-2.5 text-sm hover:bg-[var(--sv-surface-sunken)] {% if not n.is_read %}font-semibold{% endif %}">
+                  <p class="text-[var(--sv-ink-900)]">{{ n.message }}</p>
+                  <p class="text-xs text-[var(--sv-ink-500)] mt-0.5">{{ n.created_at|timesince }} ago</p>
+                </a>
+              {% empty %}
+                <p class="px-4 py-4 text-sm text-[var(--sv-ink-500)]">No notifications yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <button type="button" data-dropdown-toggle="sv-user-menu" aria-expanded="false" class="inline-flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-[var(--sv-surface-sunken)] cursor-pointer">
+            <span class="w-9 h-9 rounded-full grid place-items-center font-bold text-xs bg-[var(--sv-forest-100)] text-[var(--sv-accent-text-strong)]">{{ user.initials }}</span>
+            <span class="text-sm font-semibold text-[var(--sv-ink-900)] hidden xl:inline">{{ user.first_name }}</span>
+          </button>
+          <div id="sv-user-menu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-[var(--sv-surface-raised)] border border-[var(--sv-line)] shadow-xl py-1.5 z-50 text-sm">
+            <a href="{% url 'accounts:home' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">Dashboard</a>
+            <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">Account settings</a>
+            {% if active_view == 'worker' %}
+              <a href="{% url 'workers:edit_profile' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">Edit provider profile</a>
+              <a href="{% url 'reviews:received' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">My reviews</a>
+            {% elif active_view == 'customer' %}
+              <a href="{% url 'bookings:mine' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">My bookings</a>
+              <a href="{% url 'complaints:mine' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">My complaints</a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="{% url 'dashboard:admin' %}" class="block px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)]">Admin dashboard</a>
+            {% endif %}
+            {% if not user.is_worker %}
+              <a href="{% url 'accounts:profile' %}#roles" class="block px-4 py-2 text-[var(--sv-accent-text)] font-semibold hover:bg-[var(--sv-surface-sunken)]">Become a provider</a>
+            {% endif %}
+            <div class="my-1.5 border-t border-[var(--sv-line)]"></div>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="w-full text-left px-4 py-2 text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)] cursor-pointer">Log out</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="px-3.5 py-2 text-sm font-semibold text-[var(--sv-accent-text)] hover:underline">Log in</a>
+        <a href="{% url 'accounts:register' %}?role=worker" class="px-4 py-2 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)] hover:bg-[var(--sv-forest-100)] transition-colors">Join as a provider</a>
+        <a href="{% url 'accounts:register' %}" class="px-4 py-2 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white hover:bg-[var(--sv-forest-800)] transition-colors">Sign up</a>
+      {% endif %}
+
+      <button type="button" data-theme-toggle aria-pressed="true" title="Switch between dark and light mode" class="w-10 h-10 rounded-[10px] border border-[var(--sv-line)] grid place-items-center text-[var(--sv-ink-700)] hover:bg-[var(--sv-surface-sunken)] hover:border-[var(--sv-line-strong)] cursor-pointer ml-1">
+        <svg class="w-[18px] h-[18px] sv-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <svg class="w-[18px] h-[18px] sv-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <span class="sr-only">Toggle theme</span>
+      </button>
+    </div>
+
+    <button id="sv-mobile-menu-open" type="button" aria-controls="sv-mobile-drawer" aria-expanded="false" aria-label="Open menu" class="lg:hidden w-10 h-10 rounded-[10px] border border-[var(--sv-line)] grid place-items-center text-[var(--sv-ink-700)] cursor-pointer">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  {# Mobile slide-over drawer #}
+  <div id="sv-mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="sv-drawer-title">
+    <div class="fixed inset-0 bg-black/50" onclick="document.getElementById('sv-mobile-menu-close').click()"></div>
+    <div class="fixed inset-y-0 right-0 w-[min(340px,86vw)] bg-[var(--sv-surface)] border-l border-[var(--sv-line)] flex flex-col p-5 gap-4 overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--sv-line)]">
+        <span id="sv-drawer-title" class="font-bold text-base text-[var(--sv-ink-900)]">Menu</span>
+        <button id="sv-mobile-menu-close" type="button" aria-label="Close menu" class="w-9 h-9 rounded-lg grid place-items-center text-[var(--sv-ink-700)] hover:bg-[var(--sv-surface-sunken)] cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <ul class="flex flex-col gap-1 text-sm font-medium">
+        <li><a href="{% url 'workers:search' %}" class="block px-3 py-2.5 rounded-lg text-[var(--sv-ink-700)] hover:bg-[var(--sv-forest-50)] hover:text-[var(--sv-accent-text)]">Find providers</a></li>
+        <li><a href="{% url 'services:categories' %}" class="block px-3 py-2.5 rounded-lg text-[var(--sv-ink-700)] hover:bg-[var(--sv-forest-50)] hover:text-[var(--sv-accent-text)]">Services</a></li>
+        <li><a href="{% url 'dashboard:trust_explained' %}" class="block px-3 py-2.5 rounded-lg text-[var(--sv-ink-700)] hover:bg-[var(--sv-forest-50)] hover:text-[var(--sv-accent-text)]">Trust Score</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:home' %}" class="block px-3 py-2.5 rounded-lg text-[var(--sv-ink-700)] hover:bg-[var(--sv-forest-50)] hover:text-[var(--sv-accent-text)]">Dashboard</a></li>
+          <li><a href="{% url 'accounts:notifications' %}" class="block px-3 py-2.5 rounded-lg text-[var(--sv-ink-700)] hover:bg-[var(--sv-forest-50)] hover:text-[var(--sv-accent-text)]">Notifications ({{ unread_count }})</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="flex flex-col gap-2 pt-2">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-2.5 rounded-[10px] text-sm font-semibold border border-[var(--sv-line-strong)] text-[var(--sv-ink-900)] cursor-pointer">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="w-full text-center py-2.5 rounded-[10px] text-sm font-semibold text-[var(--sv-accent-text)] border border-[var(--sv-line)]">Log in</a>
+          <a href="{% url 'accounts:register' %}?role=worker" class="w-full text-center py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)]">Join as a provider</a>
+          <a href="{% url 'accounts:register' %}" class="w-full text-center py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white">Sign up</a>
+        {% endif %}
+      </div>
+
+      <div class="mt-auto pt-4 border-t border-[var(--sv-line)] flex items-center justify-between gap-3">
+        <span class="text-sm font-semibold text-[var(--sv-ink-700)]">Appearance</span>
+        <div class="inline-flex p-1 rounded-[10px] bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+          <button type="button" data-theme-set="light" aria-pressed="false" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--sv-ink-500)] aria-pressed:bg-[var(--sv-surface-raised)] aria-pressed:text-[var(--sv-ink-900)] cursor-pointer">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="true" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--sv-ink-500)] aria-pressed:bg-[var(--sv-surface-raised)] aria-pressed:text-[var(--sv-ink-900)] cursor-pointer">Dark</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,32 @@
+# Environment and secrets
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and media uploads
+*.sqlite3
+*.db
+media/public/*
+media/private/*
+!media/public/.gitkeep
+!media/private/.gitkeep
+staticfiles/
+
+# Node / frontend tooling (if added later)
+node_modules/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,54 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    /* Apply saved theme before paint; dark is the default. */
+    (function () {
+      var t = "dark";
+      try {
+        var saved = localStorage.getItem("sahayvo-theme");
+        if (saved === "light" || saved === "dark") t = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.toggle("dark", t === "dark");
+    })();
+  </script>
+  <meta name="description" content="Sahayvo – discover, book, and trust verified local service providers in Greater Noida with transparent booking-based Trust Scores.">
+  <title>{% block title %}Find reliable local services{% endblock %} · Sahayvo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+    @theme {
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <link href="{% static 'css/sahayvo.css' %}?v=1.0" rel="stylesheet">
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-[var(--sv-bg)] text-[var(--sv-ink-900)] {% block body_class %}{% endblock %}">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--sv-surface)] focus:text-[var(--sv-ink-900)] focus:shadow-lg">
+    Skip to main content
+  </a>
+
+  {% include "includes/navbar.html" %}
+
+  <main id="main" class="flex-1">
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "includes/footer.html" %}
+
+  {% block chart_js %}{% endblock %}
+  <script src="{% static 'js/app.js' %}?v=1.0"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

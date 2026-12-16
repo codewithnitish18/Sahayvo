@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-16">
+  <div class="rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-8 text-center shadow-sm">
+    <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+    </div>
+    <p class="text-xs font-semibold uppercase tracking-widest text-[var(--sv-ink-500)] mb-1">Error 404</p>
+    <h1 class="text-2xl font-bold text-[var(--sv-ink-900)] mb-2">We couldn't find that page</h1>
+    <p class="text-sm text-[var(--sv-ink-500)] mb-6">
+      The link may be out of date, or the provider profile may no longer be public.
+    </p>
+    <div class="flex flex-wrap gap-2.5 justify-center">
+      <a href="{% url 'workers:search' %}" class="px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white hover:bg-[var(--sv-forest-800)]">Find providers</a>
+      <a href="{% url 'dashboard:landing' %}" class="px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)]">Back to home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+/* ==========================================================================
+   Sahayvo Design System — Ink & Forest (Tailwind CSS v4 companion tokens)
+   Deep green-black ink for hero/dark surfaces, forest green for primary CTAs,
+   warm paper in light mode, ochre strictly for stars & "New" badges.
+   ========================================================================== */
+:root {
+  --sv-ink-950: #13201C;
+  --sv-ink-900: #111827;
+  --sv-ink-700: #374151;
+  --sv-ink-500: #4B5563;
+  --sv-ink-300: #9CA3AF;
+  --sv-on-dark: #FFFFFF;
+  --sv-on-dark-muted: #B9C7C0;
+  --sv-on-dark-accent: #9BD3AE;
+
+  --sv-forest-900: #0F3D24;
+  --sv-forest-800: #14532D;
+  --sv-forest-700: #166534;
+  --sv-forest-600: #15803D;
+  --sv-forest-500: #3F8F5E;
+  --sv-forest-100: #D5E8DB;
+  --sv-forest-50: #EEF5F0;
+
+  --sv-ochre-700: #854D0E;
+  --sv-ochre-600: #A16207;
+  --sv-ochre-500: #B7791F;
+  --sv-ochre-100: #FBF0D9;
+
+  --sv-bg: #F8F8F6;
+  --sv-surface: #FFFFFF;
+  --sv-surface-sunken: #F3F3F0;
+  --sv-surface-raised: #FFFFFF;
+  --sv-line: #E5E5E0;
+  --sv-line-strong: #D4D4CE;
+  --sv-track: #E8EAE6;
+
+  --sv-accent-text: var(--sv-forest-700);
+  --sv-accent-text-strong: var(--sv-forest-800);
+  --sv-focus: var(--sv-forest-600);
+
+  --sv-score-excellent: var(--sv-forest-800);
+  --sv-score-good: var(--sv-forest-600);
+  --sv-score-fair: var(--sv-ochre-500);
+  --sv-score-low: #B91C1C;
+
+  --sv-success: #14532D;
+  --sv-success-bg: #E4F1E8;
+  --sv-warning: #854D0E;
+  --sv-warning-bg: #FBF0D9;
+  --sv-danger: #B91C1C;
+  --sv-danger-bg: #FCEBEA;
+  --sv-info: #1E4E8C;
+  --sv-info-bg: #E7EEF7;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --sv-ink-950: #10201A;
+  --sv-ink-900: #E7ECE9;
+  --sv-ink-700: #C5CEC9;
+  --sv-ink-500: #9DAAA3;
+  --sv-ink-300: #55625C;
+
+  --sv-forest-500: #2F6B47;
+  --sv-forest-100: #1D3A2A;
+  --sv-forest-50: #15271E;
+
+  --sv-ochre-700: #E3B45E;
+  --sv-ochre-600: #D9A441;
+  --sv-ochre-500: #D9A441;
+  --sv-ochre-100: #2A2010;
+
+  --sv-bg: #0C1210;
+  --sv-surface: #141C19;
+  --sv-surface-sunken: #101714;
+  --sv-surface-raised: #1A2420;
+  --sv-line: #26312C;
+  --sv-line-strong: #4A5852;
+  --sv-track: #26312C;
+
+  --sv-accent-text: #7FCB9C;
+  --sv-accent-text-strong: #A7DDBA;
+  --sv-focus: #9BD3AE;
+
+  --sv-score-excellent: #7FCB9C;
+  --sv-score-good: #3FA66A;
+  --sv-score-fair: #D9A441;
+  --sv-score-low: #F07A72;
+
+  --sv-success: #8FD5A8;
+  --sv-success-bg: #13281C;
+  --sv-warning: #E3B45E;
+  --sv-warning-bg: #2A2010;
+  --sv-danger: #F4A19B;
+  --sv-danger-bg: #2E1716;
+  --sv-info: #9DBCEB;
+  --sv-info-bg: #15213A;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--sv-bg);
+    color: var(--sv-ink-900);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--sv-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand mark with subtle ochre indicator dot */
+.sv-brand-mark {
+  position: relative;
+}
+.sv-brand-mark::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--sv-ochre-500);
+  border: 2px solid var(--sv-surface);
+}
+.sv-brand-light .sv-brand-mark::after {
+  border-color: var(--sv-ink-950);
+}
+
+/* Trust Score conic ring */
+.sv-ring {
+  --value: 0;
+  --ring-color: var(--sv-score-good);
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  background: conic-gradient(var(--ring-color) calc(var(--value) * 1%), var(--sv-track) 0);
+}
+.sv-ring::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 9999px;
+  background: var(--sv-surface);
+}
+.sv-ring > div {
+  position: relative;
+  text-align: center;
+  line-height: 1.1;
+}
+
+[data-theme="dark"] .sv-when-light,
+[data-theme="light"] .sv-when-dark {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,54 @@
+<div id="sv-notifications-panel">
+  <header class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)]">Notifications</h1>
+      <p class="text-sm text-[var(--sv-ink-500)] mt-1">
+        {% if unread_count %}
+          {{ unread_count }} unread notification{{ unread_count|pluralize }}.
+        {% else %}
+          You are all caught up.
+        {% endif %}
+      </p>
+    </div>
+
+    {% if unread_count %}
+      <form method="post" action="{% url 'accounts:notifications_mark_all' %}" hx-post="{% url 'accounts:notifications_mark_all' %}" hx-target="#sv-notifications-panel" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" class="px-4 py-2 rounded-[10px] text-xs font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)] hover:bg-[var(--sv-forest-100)] transition-colors cursor-pointer">
+          Mark all as read
+        </button>
+      </form>
+    {% endif %}
+  </header>
+
+  <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm overflow-hidden" aria-label="Notification list">
+    {% if page.object_list %}
+      <ul class="divide-y divide-[var(--sv-line)]">
+        {% for n in page %}
+          {% include "accounts/partials/notification_item.html" with n=n oob_badge=False %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="p-12 text-center">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-[var(--sv-ink-900)]">No notifications yet</h2>
+        <p class="text-sm text-[var(--sv-ink-500)] mt-1 mb-5">Booking updates, reviews, and role updates will appear here.</p>
+        <a href="{% url 'accounts:home' %}" class="inline-flex items-center px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white hover:bg-[var(--sv-forest-800)]">Go to my dashboard</a>
+      </div>
+    {% endif %}
+  </section>
+
+  {% include "includes/pagination.html" with page=page %}
+</div>
+
+{% if oob_badge %}
+  {% if unread_count %}
+    <span id="sv-notif-badge" hx-swap-oob="outerHTML" class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[11px] font-bold grid place-items-center tabular-nums">{{ unread_count }}</span>
+  {% else %}
+    <span id="sv-notif-badge" hx-swap-oob="outerHTML" class="hidden"></span>
+  {% endif %}
+{% endif %}

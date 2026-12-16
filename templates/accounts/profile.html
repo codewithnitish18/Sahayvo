@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Account settings{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <header class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)]">Account settings</h1>
+    <p class="text-sm text-[var(--sv-ink-500)] mt-1">Manage your personal details, roles, and password.</p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section class="lg:col-span-7 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm overflow-hidden" aria-labelledby="details-title">
+      <div class="px-6 py-4 border-b border-[var(--sv-line)]">
+        <h2 id="details-title" class="text-base font-bold text-[var(--sv-ink-900)]">Personal details</h2>
+      </div>
+      <div class="p-6">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div role="alert" class="mb-4 px-4 py-3 rounded-xl bg-[var(--sv-danger-bg)] text-[var(--sv-danger)] border border-[var(--sv-danger)]/30 text-sm font-medium">
+              {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label for="account-email" class="block text-sm font-semibold text-[var(--sv-ink-700)] mb-1.5">Email</label>
+            <input type="email" id="account-email" value="{{ user.email }}" readonly aria-describedby="account-email-help" class="w-full rounded-[10px] px-3.5 py-2.5 text-sm bg-[var(--sv-surface-sunken)] text-[var(--sv-ink-500)] border border-[var(--sv-line)] cursor-not-allowed">
+            <p id="account-email-help" class="text-xs text-[var(--sv-ink-500)] mt-1.5">Your email is your login identifier and cannot be changed here.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+            {% include "includes/form_field.html" with field=form.first_name %}
+            {% include "includes/form_field.html" with field=form.last_name %}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+            {% include "includes/form_field.html" with field=form.phone %}
+            {% include "includes/form_field.html" with field=form.locality %}
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] hover:bg-[var(--sv-forest-800)] text-white transition-colors cursor-pointer">
+            Save changes
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <div class="lg:col-span-5 space-y-6">
+      <section id="roles" class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm overflow-hidden" aria-labelledby="roles-title">
+        <div class="px-6 py-4 border-b border-[var(--sv-line)]">
+          <h2 id="roles-title" class="text-base font-bold text-[var(--sv-ink-900)]">Your roles</h2>
+        </div>
+
+        <ul class="divide-y divide-[var(--sv-line)]">
+          <li class="p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold text-sm text-[var(--sv-ink-900)]">Customer</div>
+              <div class="text-xs text-[var(--sv-ink-500)] mt-0.5">Search for and book local providers.</div>
+            </div>
+            {% if has_customer %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--sv-success-bg)] text-[var(--sv-success)]">Active</span>
+            {% else %}
+              <form method="post" action="{% url 'accounts:add_role' 'customer' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)] hover:bg-[var(--sv-forest-100)] cursor-pointer">Add customer role</button>
+              </form>
+            {% endif %}
+          </li>
+
+          <li class="p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold text-sm text-[var(--sv-ink-900)]">Service provider</div>
+              <div class="text-xs text-[var(--sv-ink-500)] mt-0.5">Receive job requests and earn a Trust Score.</div>
+            </div>
+            {% if has_worker %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--sv-success-bg)] text-[var(--sv-success)]">Active</span>
+            {% else %}
+              <form method="post" action="{% url 'accounts:add_role' 'worker' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--sv-forest-600)] hover:bg-[var(--sv-forest-700)] text-white cursor-pointer">Become a provider</button>
+              </form>
+            {% endif %}
+          </li>
+        </ul>
+
+        {% if has_customer and has_worker %}
+          <div class="px-5 pb-4 text-xs text-[var(--sv-ink-500)]">
+            Use the view switcher in the top navigation bar to move between Customer and Provider dashboards.
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm overflow-hidden" aria-labelledby="security-title">
+        <div class="px-6 py-4 border-b border-[var(--sv-line)]">
+          <h2 id="security-title" class="text-base font-bold text-[var(--sv-ink-900)]">Security</h2>
+        </div>
+        <div class="p-5 flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <div class="font-semibold text-sm text-[var(--sv-ink-900)]">Password</div>
+            <div class="text-xs text-[var(--sv-ink-500)] mt-0.5">Update the password used to sign in.</div>
+          </div>
+          <a href="{% url 'accounts:password_change' %}" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--sv-accent-text)] text-[var(--sv-accent-text)] hover:bg-[var(--sv-forest-700)] hover:text-white transition-colors">
+            Change password
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

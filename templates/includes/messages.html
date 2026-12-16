@@ -1,0 +1,12 @@
+{% if messages %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2" aria-live="polite">
+  {% for message in messages %}
+  <div role="alert" class="flex items-start justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-[var(--sv-success-bg)] text-[var(--sv-success)] border-[var(--sv-forest-100)]{% elif 'error' in message.tags or 'danger' in message.tags %}bg-[var(--sv-danger-bg)] text-[var(--sv-danger)] border-[var(--sv-danger)]/30{% elif 'warning' in message.tags %}bg-[var(--sv-warning-bg)] text-[var(--sv-warning)] border-[var(--sv-ochre-500)]/30{% else %}bg-[var(--sv-info-bg)] text-[var(--sv-info)] border-[var(--sv-info)]/30{% endif %}">
+    <span>{{ message }}</span>
+    <button type="button" data-dismiss-alert aria-label="Close" class="opacity-75 hover:opacity-100 cursor-pointer shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
