@@ -1,0 +1,64 @@
+<div id="sv-samples-manager" class="space-y-5">
+  {% if upload_success %}
+    <div role="status" class="px-4 py-3 rounded-xl bg-[var(--sv-teal-soft)] text-[var(--sv-teal)] border border-[var(--sv-teal)]/25 text-xs sm:text-sm font-medium">
+      {{ upload_success }}
+    </div>
+  {% endif %}
+
+  {% if sample_form.non_field_errors %}
+    <div role="alert" class="px-4 py-3 rounded-xl bg-[var(--sv-danger-bg)] text-[var(--sv-danger)] border border-[var(--sv-danger)]/30 text-xs sm:text-sm font-medium">
+      {% for err in sample_form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if samples|length < max_samples %}
+  <form method="post" action="{% url 'workers:upload_sample' %}" enctype="multipart/form-data" hx-post="{% url 'workers:upload_sample' %}" hx-encoding="multipart/form-data" hx-target="#sv-samples-manager" hx-swap="outerHTML" class="p-4 sm:p-5 rounded-2xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)] space-y-4">
+    {% csrf_token %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% include "includes/form_field.html" with field=sample_form.image %}
+      {% include "includes/form_field.html" with field=sample_form.caption %}
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% include "includes/form_field.html" with field=sample_form.service %}
+      {% include "includes/form_field.html" with field=sample_form.locality %}
+    </div>
+    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors cursor-pointer">
+      Upload work photo ({{ samples|length }}/{{ max_samples }})
+    </button>
+  </form>
+  {% else %}
+    <p class="text-xs font-medium text-[var(--sv-muted)]">
+      You have reached the {{ max_samples }}-photo limit. Delete a photo below to upload a new one.
+    </p>
+  {% endif %}
+
+  {% if samples %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for s in samples %}
+    <div class="rounded-2xl overflow-hidden bg-[var(--sv-surface)] border border-[var(--sv-line)] flex flex-col">
+      <div class="aspect-[4/3] bg-[var(--sv-surface-sunken)] overflow-hidden">
+        <img src="{{ s.image.url }}" alt="{{ s.caption }}" class="w-full h-full object-cover">
+      </div>
+      <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold text-[var(--sv-ink)]">{{ s.caption }}</p>
+          {% if s.service or s.locality %}
+            <p class="text-xs text-[var(--sv-muted)] mt-0.5">
+              {% if s.service %}{{ s.service.name }}{% endif %}{% if s.service and s.locality %} · {% endif %}{% if s.locality %}{{ s.locality.name }}{% endif %}
+            </p>
+          {% endif %}
+        </div>
+        <form method="post" action="{% url 'workers:delete_sample' s.pk %}" hx-post="{% url 'workers:delete_sample' s.pk %}" hx-target="#sv-samples-manager" hx-swap="outerHTML" hx-confirm="Remove this work photo?">
+          {% csrf_token %}
+          <button type="submit" class="text-xs font-semibold text-[var(--sv-danger)] hover:underline cursor-pointer">
+            Delete photo
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-sm text-[var(--sv-muted)]">No work photos uploaded yet.</p>
+  {% endif %}
+</div>

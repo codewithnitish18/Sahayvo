@@ -25,7 +25,7 @@ class ServiceCategory(models.Model):
         return self.name
 
     def get_absolute_url(self) -> str:
-        return reverse("workers:search") + f"?category={self.slug}"
+        return reverse("workers:search") + f"?service={self.slug}"
 
 
 class City(models.Model):
@@ -69,4 +69,4 @@ class Locality(models.Model):
         return self.name
 
     def get_absolute_url(self) -> str:
-        return reverse("workers:search") + f"?area={self.slug}"
+        return reverse("workers:search") + f"?locality={self.slug}"

@@ -72,7 +72,7 @@ class AccessControlTests(TestCase):
         self.client.force_login(self.customer)
 
         resp = self.client.post(reverse("accounts:add_role", args=[Role.WORKER]))
-        self.assertRedirects(resp, reverse("dashboard:worker"), fetch_redirect_response=False)
+        self.assertRedirects(resp, reverse("workers:edit_profile"), fetch_redirect_response=False)
 
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.pk, original_id)

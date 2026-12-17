@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Worker ID Verification Queue{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">ID Verification Queue</h1>
+      <p class="text-sm text-[var(--sv-muted)] mt-1">Review private worker identity documents and approve or reject verification.</p>
+    </div>
+    <a href="{% url 'admin:index' %}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)]">
+      Django Admin
+    </a>
+  </header>
+
+  <section class="space-y-4">
+    <h2 class="text-base font-bold text-[var(--sv-ink)]">Pending &amp; Re-upload Queue</h2>
+    {% if pending_profiles %}
+      <div class="space-y-4">
+        {% for w in pending_profiles %}
+        <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base text-[var(--sv-ink)]">{{ w.display_name }} <span class="text-xs font-normal text-[var(--sv-muted)]">({{ w.user.email }})</span></h3>
+              <p class="text-xs text-[var(--sv-muted)] mt-0.5">
+                Status: <strong>{{ w.get_verification_status_display }}</strong>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% for doc in w.verification_documents.all %}
+                <a href="{% url 'workers:verification_doc' doc.pk %}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line-strong)] hover:border-[var(--sv-accent)]">
+                  View {{ doc.get_document_type_display }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'workers:admin_verification_decision' w.pk %}" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            {% csrf_token %}
+            <input type="text" name="note" value="{{ w.verification_note }}" placeholder="Optional note (shown to worker if rejected)" class="flex-1 rounded-xl px-3.5 py-2 text-sm bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)]">
+            <button type="submit" name="decision" value="verified" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--sv-teal)] text-white cursor-pointer">
+              Approve
+            </button>
+            <button type="submit" name="decision" value="rejected" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--sv-danger)] text-white cursor-pointer">
+              Reject
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-8 text-center text-sm text-[var(--sv-muted)]">
+        No pending ID verification requests.
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

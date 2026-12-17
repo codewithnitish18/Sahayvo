@@ -40,7 +40,7 @@
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
               </svg>
               <label for="hero-area" class="sr-only">Greater Noida Sector</label>
-              <select id="hero-area" name="area" class="w-full bg-transparent text-sm font-semibold text-[var(--sv-ink)] py-2.5 focus:outline-none">
+              <select id="hero-area" name="locality" class="w-full bg-transparent text-sm font-semibold text-[var(--sv-ink)] py-2.5 focus:outline-none">
                 <option value="" class="bg-[var(--sv-surface)]">All Greater Noida sectors</option>
                 {% regroup localities by zone as zone_groups %}
                 {% for group in zone_groups %}
@@ -64,7 +64,7 @@
           {# 3x2 Clickable Service Tiles (submits chosen sector + clicked service) #}
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="group" aria-label="Choose a service">
             {% for cat in categories|slice:":6" %}
-            <button type="submit" name="category" value="{{ cat.slug }}" class="group text-left p-3 rounded-xl bg-[var(--sv-surface-sunken)] hover:bg-[var(--sv-accent-soft)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] transition-all cursor-pointer flex items-center gap-3">
+            <button type="submit" name="service" value="{{ cat.slug }}" class="group text-left p-3 rounded-xl bg-[var(--sv-surface-sunken)] hover:bg-[var(--sv-accent-soft)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] transition-all cursor-pointer flex items-center gap-3">
               <span class="w-9 h-9 rounded-lg bg-[var(--sv-surface)] text-[var(--sv-accent)] border border-[var(--sv-line)] group-hover:border-[var(--sv-accent-soft-border)] grid place-items-center shrink-0">
                 {% if cat.icon == "bolt" %}
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -98,7 +98,7 @@
           <div class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Home services live showcase">
             <div class="space-y-3 sm:space-y-4 sv-float-a">
               {# Primary Collage Tile (Electrical — optional looping video slot + Ken Burns photo motion) #}
-              <a href="{% url 'workers:search' %}?category=electrical" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
+              <a href="{% url 'workers:search' %}?service=electrical" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
                 {% if has_hero_video %}
                   <video id="sv-hero-video" class="w-full h-full object-cover" autoplay muted loop playsinline poster="{% static 'images/collage-electrical.jpg' %}" aria-hidden="true">
                     <source src="{% static 'videos/hero-loop.mp4' %}" type="video/mp4">
@@ -124,7 +124,7 @@
               </a>
 
               {# Tile 2: AC Service #}
-              <a href="{% url 'workers:search' %}?category=ac-repair" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
+              <a href="{% url 'workers:search' %}?service=ac-repair" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
                 <img src="{% static 'images/collage-ac.jpg' %}" alt="AC technician servicing a split air conditioner in a sunlit room" class="w-full h-full object-cover sv-kb-c group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
@@ -139,7 +139,7 @@
 
             <div class="space-y-3 sm:space-y-4 pt-4 sm:pt-6 sv-float-b">
               {# Tile 3: Plumbing #}
-              <a href="{% url 'workers:search' %}?category=plumbing" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
+              <a href="{% url 'workers:search' %}?service=plumbing" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
                 <img src="{% static 'images/collage-plumbing.jpg' %}" alt="Plumber installing a modern stainless-steel kitchen mixer tap" class="w-full h-full object-cover sv-kb-b group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
@@ -152,7 +152,7 @@
               </a>
 
               {# Tile 4: Carpentry & Home Care #}
-              <a href="{% url 'workers:search' %}?category=carpentry" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
+              <a href="{% url 'workers:search' %}?service=carpentry" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
                 <img src="{% static 'images/collage-carpentry.jpg' %}" alt="Carpenter fitting hinges on warm-oak kitchen cabinetry" class="w-full h-full object-cover sv-kb-d group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
@@ -386,7 +386,7 @@
         <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-muted)] mb-3.5">{{ group.grouper }}</h3>
         <div class="flex flex-wrap gap-2">
           {% for loc in group.list %}
-            <a href="{% url 'workers:search' %}?area={{ loc.slug }}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] transition-colors">
+            <a href="{% url 'workers:search' %}?locality={{ loc.slug }}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] transition-colors">
               {{ loc.name }}
             </a>
           {% endfor %}

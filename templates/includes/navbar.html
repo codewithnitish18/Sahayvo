@@ -34,7 +34,7 @@
         </li>
         {% if user.is_authenticated %}
           {% if active_view == 'worker' %}
-            <li><a href="{% url 'dashboard:worker' %}" class="px-3 py-2 rounded-xl text-[var(--sv-muted)] hover:text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)]">Dashboard</a></li>
+            <li><a href="{% url 'workers:dashboard' %}" class="px-3 py-2 rounded-xl text-[var(--sv-muted)] hover:text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)]">Dashboard</a></li>
             <li><a href="{% url 'bookings:requests' %}" class="px-3 py-2 rounded-xl text-[var(--sv-muted)] hover:text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)]">Jobs</a></li>
           {% elif active_view == 'admin' %}
             <li><a href="{% url 'dashboard:admin' %}" class="px-3 py-2 rounded-xl text-[var(--sv-muted)] hover:text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)]">Admin</a></li>

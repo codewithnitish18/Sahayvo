@@ -200,9 +200,21 @@ def build_trust_strip(
     ]
 
 
+PRICE_HINTS = {
+    "electrical": "₹199",
+    "plumbing": "₹199",
+    "ac-repair": "₹399",
+    "carpentry": "₹249",
+    "painting": "₹499",
+    "cleaning": "₹349",
+}
+
+
 def build_landing_context() -> dict:
     """Build shared context for the landing page and services directory."""
     db_categories = list(ServiceCategory.objects.filter(is_active=True))
+    for cat in db_categories:
+        cat.price_hint = PRICE_HINTS.get(cat.slug, "")
     db_localities = list(
         Locality.objects.filter(is_active=True, city__is_active=True).select_related("city")
     )
@@ -249,9 +261,13 @@ def customer(request):
 
 @worker_required
 def worker(request):
-    return HttpResponse("Service provider dashboard (coming in Stage 3).", content_type="text/plain")
+    from apps.workers.views import dashboard as worker_dashboard
+
+    return worker_dashboard(request)
 
 
 @admin_required
 def admin(request):
-    return HttpResponse("Administrator dashboard (coming in Stage 3).", content_type="text/plain")
+    from apps.workers.views import admin_verification_queue
+
+    return admin_verification_queue(request)
