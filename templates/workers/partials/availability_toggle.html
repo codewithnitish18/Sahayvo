@@ -1,0 +1,9 @@
+<div id="sv-availability-toggle">
+  <form method="post" action="{% url 'workers:toggle_availability' %}" hx-post="{% url 'workers:toggle_availability' %}" hx-target="#sv-availability-toggle" hx-swap="outerHTML">
+    {% csrf_token %}
+    <button type="submit" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors cursor-pointer {% if profile.is_available_today %}bg-[var(--sv-teal-soft)] text-[var(--sv-teal)] border-[var(--sv-teal)]/30{% else %}bg-[var(--sv-surface-sunken)] text-[var(--sv-muted)] border-[var(--sv-line-strong)]{% endif %}">
+      <span class="w-2.5 h-2.5 rounded-full {% if profile.is_available_today %}bg-[var(--sv-teal)]{% else %}bg-[var(--sv-muted)]{% endif %}" aria-hidden="true"></span>
+      <span>{% if profile.is_available_today %}Available Today: ON{% else %}Available Today: OFF{% endif %}</span>
+    </button>
+  </form>
+</div>

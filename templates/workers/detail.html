@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}{{ worker.display_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+  <nav aria-label="Breadcrumb" class="text-xs text-[var(--sv-muted)] flex items-center gap-2">
+    <a href="{% url 'workers:search' %}" class="hover:text-[var(--sv-accent)] hover:underline">Find Workers</a>
+    <span aria-hidden="true">/</span>
+    <span class="font-semibold text-[var(--sv-ink)]" aria-current="page">{{ worker.display_name }}</span>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-8 space-y-6">
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          {% if worker.profile_photo %}
+            <img src="{{ worker.profile_photo.url }}" alt="{{ worker.display_name }}" class="w-20 h-20 rounded-2xl object-cover border border-[var(--sv-line)] shrink-0">
+          {% else %}
+            <span class="w-20 h-20 rounded-2xl grid place-items-center font-bold text-xl bg-[var(--sv-accent-soft)] text-[var(--sv-accent)] border border-[var(--sv-accent-soft-border)] shrink-0">
+              {{ worker.initials }}
+            </span>
+          {% endif %}
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">{{ worker.display_name }}</h1>
+              {% if worker.is_verified %}
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-teal-soft)] text-[var(--sv-teal)]">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                  ID Verified
+                </span>
+              {% endif %}
+              {% if worker.certification_title %}
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)]">
+                  {{ worker.certification_title }}
+                </span>
+              {% endif %}
+            </div>
+
+            <p class="text-sm font-medium text-[var(--sv-muted)] mt-1">
+              {% for s in worker.services.all %}{{ s.name }}{% if not forloop.last %} · {% endif %}{% endfor %}
+              · {{ worker.years_experience }} yr{{ worker.years_experience|pluralize }} experience
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 mt-3 text-xs font-semibold">
+              {% if worker.is_available_today %}
+                <span class="inline-flex items-center gap-1.5 text-[var(--sv-teal)]">
+                  <span class="w-2 h-2 rounded-full bg-[var(--sv-teal)]" aria-hidden="true"></span>
+                  Available today
+                </span>
+              {% else %}
+                <span class="text-[var(--sv-muted)]">Currently unavailable</span>
+              {% endif %}
+              <span class="text-[var(--sv-muted)]">·</span>
+              <span class="font-mono-num text-[var(--sv-ink)]">Starting visit charge: ₹{{ worker.starting_visit_charge }}</span>
+            </div>
+          </div>
+        </div>
+
+        {% if worker.bio %}
+          <p class="mt-5 pt-5 border-t border-[var(--sv-line)] text-sm text-[var(--sv-ink-soft)] leading-relaxed">{{ worker.bio }}</p>
+        {% endif %}
+
+        <div class="mt-5 pt-5 border-t border-[var(--sv-line)]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-muted)] mb-2.5">Greater Noida sectors covered</h2>
+          <div class="flex flex-wrap gap-2">
+            {% for loc in worker.localities.all %}
+              <a href="{% url 'workers:search' %}?locality={{ loc.slug }}" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)]">
+                {{ loc.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      {# Proof-of-Work Gallery with Lightbox #}
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" class="text-lg font-bold text-[var(--sv-ink)] mb-4">Work photos</h2>
+        {% if samples %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {% for s in samples %}
+            <button type="button" data-lightbox-src="{{ s.image.url }}" data-lightbox-caption="{{ s.caption }}" class="group text-left rounded-xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] cursor-pointer">
+              <div class="aspect-[4/3] overflow-hidden">
+                <img src="{{ s.image.url }}" alt="{{ s.caption }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              </div>
+              <div class="p-3">
+                <p class="text-xs font-semibold text-[var(--sv-ink)]">{{ s.caption }}</p>
+                {% if s.locality %}<p class="text-[11px] text-[var(--sv-muted)] mt-0.5">{{ s.locality.name }}</p>{% endif %}
+              </div>
+            </button>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-[var(--sv-muted)]">No work photos added yet.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    {# Right Sidebar: Trust Score Card & Request Booking Stub #}
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--sv-muted)] mb-3">Trust Score</h2>
+        {% if worker.trust_score is not None %}
+          <div class="font-mono-num text-3xl font-bold text-[var(--sv-teal)] mb-1">{{ worker.trust_score|floatformat:1 }} / 100</div>
+          <p class="text-xs text-[var(--sv-muted)]">Calculated from {{ worker.completed_bookings_count }} completed Sahayvo bookings.</p>
+        {% else %}
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--sv-amber-soft)] text-[var(--sv-amber)] mb-2">
+            New on Sahayvo · Building Trust Score
+          </span>
+          <p class="text-xs text-[var(--sv-muted)] leading-relaxed">
+            New workers start with fair visibility and unlock their 0–100 score after 3 completed bookings.
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs space-y-3">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-semibold text-[var(--sv-muted)]">Starting visit</span>
+          <span class="font-mono-num text-xl font-bold text-[var(--sv-ink)]">₹{{ worker.starting_visit_charge }}</span>
+        </div>
+        <p class="text-xs text-[var(--sv-muted)]">Direct Cash or UPI after completion. No platform commission.</p>
+        <a href="{% url 'bookings:mine' %}" class="block w-full text-center py-3 px-4 rounded-xl text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors">
+          Request a Booking
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+{# Clean Lightbox Modal #}
+<div id="sv-lightbox" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Work sample preview">
+  <div class="max-w-2xl w-full rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden shadow-2xl">
+    <img id="sv-lightbox-img" src="" alt="" class="w-full max-h-[70vh] object-contain bg-black">
+    <div class="p-4 flex items-center justify-between gap-4">
+      <p id="sv-lightbox-caption" class="text-sm font-semibold text-[var(--sv-ink)]"></p>
+      <button id="sv-lightbox-close" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] cursor-pointer">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var box = document.getElementById("sv-lightbox");
+    var img = document.getElementById("sv-lightbox-img");
+    var cap = document.getElementById("sv-lightbox-caption");
+    var closeBtn = document.getElementById("sv-lightbox-close");
+    if (!box) return;
+    document.querySelectorAll("[data-lightbox-src]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        img.src = btn.getAttribute("data-lightbox-src");
+        img.alt = btn.getAttribute("data-lightbox-caption") || "";
+        cap.textContent = btn.getAttribute("data-lightbox-caption") || "";
+        box.classList.remove("hidden");
+      });
+    });
+    function close() { box.classList.add("hidden"); img.src = ""; }
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  })();
+</script>
+{% endblock %}

@@ -98,7 +98,7 @@ class RegistrationAndAuthTests(TestCase):
             reverse("accounts:register"),
             registration_data(email="worker@sahayvo.test", role=Role.WORKER),
         )
-        self.assertRedirects(resp, reverse("dashboard:worker"), fetch_redirect_response=False)
+        self.assertRedirects(resp, reverse("workers:edit_profile"), fetch_redirect_response=False)
         worker = User.objects.get(email="worker@sahayvo.test")
         self.assertTrue(worker.has_role(Role.WORKER))
 

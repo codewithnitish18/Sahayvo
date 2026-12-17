@@ -16,6 +16,18 @@ from .models import Notification, Role
 from .notifications import notify
 
 
+def _ensure_worker_profile(user) -> None:
+    from apps.workers.models import WorkerProfile
+
+    WorkerProfile.objects.get_or_create(
+        user=user,
+        defaults={
+            "display_name": user.get_full_name() or user.first_name or "Worker",
+            "phone_number": user.phone or "",
+        },
+    )
+
+
 def register(request):
     """Register a new Sahayvo account with Customer or Service Provider role."""
     if request.user.is_authenticated:
@@ -35,19 +47,21 @@ def register(request):
             user = form.save()
             role = form.cleaned_data["role"]
             user.add_role(role)
+            if role == Role.WORKER:
+                _ensure_worker_profile(user)
             notify(
                 user,
                 "Welcome to Sahayvo! Your account is ready.",
-                link=str(reverse_lazy("accounts:profile")),
+                link=str(reverse_lazy("workers:dashboard" if role == Role.WORKER else "accounts:profile")),
             )
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         request.session["active_view"] = role
         if role == Role.WORKER:
             messages.success(
                 request,
-                "Welcome to Sahayvo! Your provider account is active — complete your profile next.",
+                "Welcome to Sahayvo! Set up your services and Greater Noida sectors to go live.",
             )
-            return redirect("dashboard:worker")
+            return redirect("workers:edit_profile")
         messages.success(request, f"Welcome to Sahayvo, {user.first_name}!")
         return redirect("dashboard:customer")
 
@@ -117,11 +131,12 @@ def add_role(request, role: str):
             link=str(reverse_lazy("accounts:home")),
         )
     if role == Role.WORKER:
+        _ensure_worker_profile(request.user)
         messages.success(
             request,
-            "You are now also a service provider on the same Sahayvo account.",
+            "You are now also a worker on the same Sahayvo account. Pick your trades and sectors below.",
         )
-        return redirect("dashboard:worker")
+        return redirect("workers:edit_profile")
     messages.success(
         request,
         "You can now search and book services as a customer with the same account.",

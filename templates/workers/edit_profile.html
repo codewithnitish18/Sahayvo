@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Set up your worker profile{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">Set up your worker profile</h1>
+      <p class="text-sm text-[var(--sv-muted)] mt-1">
+        Pick your trades and the exact Greater Noida sectors you cover so nearby homeowners can find you.
+      </p>
+    </div>
+    <a href="{% url 'workers:dashboard' %}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)]">
+      Back to dashboard
+    </a>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-6" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div role="alert" class="px-4 py-3 rounded-xl bg-[var(--sv-danger-bg)] text-[var(--sv-danger)] border border-[var(--sv-danger)]/30 text-sm font-medium">
+        {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    {# Step 1: Basic Info & Pricing #}
+    <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs space-y-4">
+      <h2 class="text-lg font-bold text-[var(--sv-ink)]">1. Basic details &amp; visit charge</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        {% include "includes/form_field.html" with field=form.display_name %}
+        {% include "includes/form_field.html" with field=form.profile_photo %}
+      </div>
+
+      {% include "includes/form_field.html" with field=form.bio %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        {% include "includes/form_field.html" with field=form.phone_number %}
+        {% include "includes/form_field.html" with field=form.whatsapp_number %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4">
+        {% include "includes/form_field.html" with field=form.years_experience %}
+        {% include "includes/form_field.html" with field=form.starting_visit_charge %}
+        {% include "includes/form_field.html" with field=form.certification_title %}
+      </div>
+
+      {% include "includes/form_field.html" with field=form.is_available_today %}
+    </section>
+
+    {# Step 2: Services #}
+    <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs">
+      <h2 class="text-lg font-bold text-[var(--sv-ink)] mb-1">2. Services you offer</h2>
+      <p class="text-xs text-[var(--sv-muted)] mb-4">Tap all trades you handle.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        {% for svc in form.fields.services.queryset %}
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] hover:border-[var(--sv-accent)] cursor-pointer has-[:checked]:border-[var(--sv-accent)] has-[:checked]:bg-[var(--sv-accent-soft)]">
+          <input type="checkbox" name="services" value="{{ svc.pk }}" {% if svc.pk|stringformat:"s" in selected_service_ids %}checked{% endif %} class="w-4 h-4 accent-[var(--sv-accent)]">
+          <span class="text-sm font-semibold text-[var(--sv-ink)]">{{ svc.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# Step 3: Zone-grouped Greater Noida Sectors #}
+    <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs">
+      <h2 class="text-lg font-bold text-[var(--sv-ink)] mb-1">3. Greater Noida sectors you cover</h2>
+      <p class="text-xs text-[var(--sv-muted)] mb-4">Each sector is separate—select only the blocks you actively travel to.</p>
+
+      <div class="space-y-5">
+        {% for zone, locs in localities_by_zone %}
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-muted)] mb-2.5">{{ zone }}</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {% for loc in locs %}
+            <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] hover:border-[var(--sv-accent)] cursor-pointer has-[:checked]:border-[var(--sv-accent)] has-[:checked]:bg-[var(--sv-accent-soft)]">
+              <input type="checkbox" name="localities" value="{{ loc.pk }}" {% if loc.pk|stringformat:"s" in selected_locality_ids %}checked{% endif %} class="w-4 h-4 accent-[var(--sv-accent)] shrink-0">
+              <span class="text-xs sm:text-sm font-medium text-[var(--sv-ink)] truncate">{{ loc.name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="submit" class="px-6 py-3 rounded-xl text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors cursor-pointer">
+        Save worker profile
+      </button>
+      <a href="{% url 'workers:dashboard' %}" class="px-4 py-3 text-sm font-semibold text-[var(--sv-muted)] hover:text-[var(--sv-ink)]">Cancel</a>
+    </div>
+  </form>
+
+  {# Optional HTMX Proof-of-Work Gallery Manager #}
+  <section id="work-samples" class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs space-y-4">
+    <div>
+      <h2 class="text-lg font-bold text-[var(--sv-ink)]">4. Work photos (Optional)</h2>
+      <p class="text-xs text-[var(--sv-muted)] mt-0.5">
+        Show photos of your work so customers trust your skills. Up to {{ max_samples }} photos (JPG, PNG, WebP).
+      </p>
+    </div>
+    {% include "workers/partials/work_samples_manager.html" %}
+  </section>
+</div>
+{% endblock %}

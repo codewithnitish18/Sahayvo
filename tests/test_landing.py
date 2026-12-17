@@ -55,8 +55,8 @@ class LandingPageTests(TestCase):
         self.assertIn("How are workers verified?", html)
         self.assertIn('value="alpha-1"', html)
         self.assertIn('value="alpha-2"', html)
-        self.assertIn("?area=pari-chowk", html)
-        self.assertIn("?area=gaur-city-1", html)
+        self.assertIn("?locality=pari-chowk", html)
+        self.assertIn("?locality=gaur-city-1", html)
 
         # Video tag omitted when hero-loop.mp4 is absent (zero 404s)
         self.assertNotIn("hero-loop.mp4", html)

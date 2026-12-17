@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Worker Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+  {# Header + Quick Availability Toggle #}
+  <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      {% if profile.profile_photo %}
+        <img src="{{ profile.profile_photo.url }}" alt="{{ profile.display_name }}" class="w-14 h-14 rounded-full object-cover border border-[var(--sv-line)] shrink-0">
+      {% else %}
+        <span class="w-14 h-14 rounded-full grid place-items-center font-bold text-base bg-[var(--sv-accent-soft)] text-[var(--sv-accent)] border border-[var(--sv-accent-soft-border)] shrink-0">
+          {{ profile.initials }}
+        </span>
+      {% endif %}
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-bold text-[var(--sv-ink)]">{{ profile.display_name }}</h1>
+          {% if profile.verification_status == 'verified' %}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-teal-soft)] text-[var(--sv-teal)]">ID Verified</span>
+          {% elif profile.verification_status == 'pending' %}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-amber-soft)] text-[var(--sv-amber)]">ID Under Review</span>
+          {% elif profile.verification_status == 'rejected' %}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-danger-bg)] text-[var(--sv-danger)]">Needs Re-upload</span>
+          {% else %}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-surface-sunken)] text-[var(--sv-muted)] border border-[var(--sv-line)]">ID Not Submitted</span>
+          {% endif %}
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--sv-muted)] mt-1">
+          {% if profile.is_listed %}
+            Your profile is live in search.
+            <a href="{{ profile.get_absolute_url }}" class="font-semibold text-[var(--sv-accent)] hover:underline">View public profile</a>
+          {% else %}
+            Add at least one service and one Greater Noida sector to appear in customer searches.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      {% include "workers/partials/availability_toggle.html" %}
+      <a href="{% url 'workers:edit_profile' %}" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors">
+        Edit profile &amp; sectors
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    {# Completion Checklist + Summary #}
+    <div class="lg:col-span-7 space-y-6">
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs" aria-labelledby="checklist-title">
+        <h2 id="checklist-title" class="text-base font-bold text-[var(--sv-ink)] mb-4">Profile checklist</h2>
+        <ul class="space-y-3">
+          {% for step in checklist %}
+          <li class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full grid place-items-center shrink-0 {% if step.done %}bg-[var(--sv-teal-soft)] text-[var(--sv-teal)]{% else %}bg-[var(--sv-surface)] text-[var(--sv-muted)] border border-[var(--sv-line-strong)]{% endif %}">
+                {% if step.done %}
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                {% else %}
+                  <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                {% endif %}
+              </span>
+              <span class="text-sm font-semibold text-[var(--sv-ink)]">{{ step.label }}</span>
+            </div>
+            <span class="text-xs font-medium {% if step.done %}text-[var(--sv-teal)]{% else %}text-[var(--sv-muted)]{% endif %}">
+              {% if step.done %}Done{% elif step.required %}Required{% else %}Optional{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs" aria-labelledby="samples-title">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="samples-title" class="text-base font-bold text-[var(--sv-ink)]">Proof-of-Work gallery</h2>
+            <p class="text-xs text-[var(--sv-muted)] mt-0.5">Optional — show photos of your work so customers trust your skills.</p>
+          </div>
+          <a href="{% url 'workers:edit_profile' %}#work-samples" class="text-xs font-semibold text-[var(--sv-accent)] hover:underline">Manage photos</a>
+        </div>
+        {% if samples %}
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {% for s in samples %}
+              <div class="rounded-xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)]">
+                <img src="{{ s.image.url }}" alt="{{ s.caption }}" class="w-full aspect-[4/3] object-cover">
+                <p class="p-2 text-xs font-medium text-[var(--sv-ink)] truncate">{{ s.caption }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-[var(--sv-muted)]">No photos uploaded yet. Adding 2–3 finished job photos helps homeowners choose you faster.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    {# Right Column: Trust Score Card + Private ID Verification Upload #}
+    <div class="lg:col-span-5 space-y-6">
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs" aria-labelledby="score-card-title">
+        <h2 id="score-card-title" class="text-base font-bold text-[var(--sv-ink)] mb-2">Your Trust Score</h2>
+        {% if profile.trust_score is not None %}
+          <div class="font-mono-num text-3xl font-bold text-[var(--sv-teal)]">{{ profile.trust_score|floatformat:1 }} / 100</div>
+          <p class="text-xs text-[var(--sv-muted)] mt-1">Based on {{ profile.completed_bookings_count }} completed bookings.</p>
+        {% else %}
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--sv-amber-soft)] text-[var(--sv-amber)] mb-2">
+            New on Sahayvo · Building Trust Score
+          </span>
+          <p class="text-xs text-[var(--sv-muted)] leading-relaxed">
+            New workers never start at 0/100. Your live Trust Score unlocks after 3 completed bookings on Sahayvo.
+          </p>
+        {% endif %}
+      </section>
+
+      <section class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-xs" aria-labelledby="id-verify-title">
+        <h2 id="id-verify-title" class="text-base font-bold text-[var(--sv-ink)] mb-1">Identity verification</h2>
+        <p class="text-xs text-[var(--sv-muted)] mb-4 leading-relaxed">
+          Only used by Sahayvo admin to verify your identity—never shown publicly.
+        </p>
+
+        {% if profile.verification_note %}
+          <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-xl bg-[var(--sv-amber-soft)] text-[var(--sv-amber)] text-xs font-medium">
+            Admin note: {{ profile.verification_note }}
+          </div>
+        {% endif %}
+
+        {% if latest_doc %}
+          <div class="mb-4 p-3 rounded-xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)] flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--sv-ink)]">Last upload: {{ latest_doc.get_document_type_display }}</span>
+            <a href="{% url 'workers:verification_doc' latest_doc.pk %}" target="_blank" rel="noopener" class="font-semibold text-[var(--sv-accent)] hover:underline">View</a>
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'workers:upload_verification' %}" enctype="multipart/form-data" class="space-y-3">
+          {% csrf_token %}
+          {% include "includes/form_field.html" with field=verification_form.document_type %}
+          {% include "includes/form_field.html" with field=verification_form.document_file %}
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[var(--sv-teal)] hover:opacity-90 text-white transition-opacity cursor-pointer">
+            {% if latest_doc %}Upload updated ID{% else %}Submit ID privately{% endif %}
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
