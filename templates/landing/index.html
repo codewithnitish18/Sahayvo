@@ -1,359 +1,448 @@
 {% extends "base.html" %}
-{% block title %}Find reliable local services in Greater Noida{% endblock %}
+{% load static %}
+{% block title %}Trusted local workers for your home{% endblock %}
 {% block body_class %}page-landing{% endblock %}
 
 {% block content %}
-{# ===================== Hero with service search ===================== #}
-<section class="bg-[var(--sv-ink-950)] text-white border-b border-[var(--sv-line)] py-16 lg:py-24" aria-labelledby="hero-title">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      <div class="lg:col-span-7">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-[var(--sv-on-dark-muted)] text-xs sm:text-sm font-medium mb-6">
-          <svg class="w-4 h-4 text-[var(--sv-on-dark-accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+{# ===================== 1. Clean Visual Hero (Service Picker + 2x2 Collage) ===================== #}
+<section id="sv-hero" class="bg-[var(--sv-bg)] border-b border-[var(--sv-line)]" aria-labelledby="hero-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+      {# Left Column: Headline + "What are you looking for?" Service Picker Card #}
+      <div class="lg:col-span-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--sv-surface)] border border-[var(--sv-line)] text-xs font-semibold text-[var(--sv-ink)] mb-4">
+          <svg class="w-3.5 h-3.5 text-[var(--sv-teal)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
           </svg>
-          Booking-based Trust Scores · Greater Noida, UP
+          Greater Noida · {{ sectors_count }} Sectors
         </span>
 
-        <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.08] text-white mb-4">
-          Local services you can <span class="text-[var(--sv-on-dark-accent)]">actually trust</span>.
+        <h1 id="hero-title" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[var(--sv-ink)] mb-3.5">
+          Trusted local workers for your home.
         </h1>
 
-        <p class="text-base sm:text-lg text-[var(--sv-on-dark-muted)] max-w-xl mb-7 leading-relaxed">
-          Find verified plumbers, electricians, AC technicians, and home cleaners across Greater Noida. Every provider is ranked by a transparent Trust Score built only from real Sahayvo bookings — never paid listings.
+        <p class="text-base sm:text-lg text-[var(--sv-muted)] max-w-xl mb-6 leading-relaxed">
+          Book ID-verified electricians, plumbers, AC technicians, and more in Alpha 1, Alpha 2, and across Greater Noida. Pay directly via Cash or UPI.
         </p>
 
-        <form method="get" action="{% url 'workers:search' %}" role="search" aria-label="Find a service provider" class="bg-[var(--sv-surface)] rounded-[18px] p-2 shadow-2xl border border-[var(--sv-line)]">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-1 items-stretch">
-            <div class="lg:col-span-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[var(--sv-ink-500)]">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
-              </svg>
-              <label for="hero-category" class="sr-only">Service</label>
-              <select id="hero-category" name="category" class="w-full bg-transparent text-sm font-medium text-[var(--sv-ink-900)] py-2.5 focus:outline-none">
-                <option value="" class="bg-[var(--sv-surface)]">All services</option>
-                {% for category in categories %}
-                  <option value="{{ category.slug }}" class="bg-[var(--sv-surface)]">{{ category.name }}</option>
-                {% endfor %}
-              </select>
-            </div>
+        {# Elevated White Service-Picker Card #}
+        <form method="get" action="{% url 'workers:search' %}" role="search" aria-label="Choose your sector and service" class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <h2 class="font-display text-base sm:text-lg font-bold text-[var(--sv-ink)]">What are you looking for?</h2>
+            <span class="text-xs font-medium text-[var(--sv-muted)] hidden sm:inline">Pick sector + service</span>
+          </div>
 
-            <div class="lg:col-span-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[var(--sv-ink-500)] lg:border-l lg:border-[var(--sv-line)]">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          {# Top Bar: Greater Noida Sector Dropdown + Terracotta Search Button #}
+          <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <div class="flex-1 flex items-center gap-2.5 px-3.5 rounded-xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)] focus-within:border-[var(--sv-accent)]">
+              <svg class="w-4 h-4 text-[var(--sv-teal)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
               </svg>
-              <label for="hero-area" class="sr-only">Locality</label>
-              <select id="hero-area" name="area" class="w-full bg-transparent text-sm font-medium text-[var(--sv-ink-900)] py-2.5 focus:outline-none">
-                <option value="" class="bg-[var(--sv-surface)]">All of Greater Noida</option>
-                {% for area in areas %}
-                  <option value="{{ area.pk }}" {% if user.is_authenticated and user.locality_id == area.pk %}selected{% endif %} class="bg-[var(--sv-surface)]">{{ area.name }}</option>
+              <label for="hero-area" class="sr-only">Greater Noida Sector</label>
+              <select id="hero-area" name="area" class="w-full bg-transparent text-sm font-semibold text-[var(--sv-ink)] py-2.5 focus:outline-none">
+                <option value="" class="bg-[var(--sv-surface)]">All Greater Noida sectors</option>
+                {% regroup localities by zone as zone_groups %}
+                {% for group in zone_groups %}
+                  <optgroup label="{{ group.grouper }}" class="bg-[var(--sv-surface)]">
+                    {% for loc in group.list %}
+                      <option value="{{ loc.slug }}" {% if user.is_authenticated and user.locality_id == loc.pk %}selected{% endif %} class="bg-[var(--sv-surface)]">{{ loc.name }}</option>
+                    {% endfor %}
+                  </optgroup>
                 {% endfor %}
               </select>
             </div>
 
-            <div class="lg:col-span-2 flex">
-              <button type="submit" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--sv-forest-600)] hover:bg-[var(--sv-forest-700)] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                Search
-              </button>
-            </div>
+            <button type="submit" class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              Search
+            </button>
+          </div>
+
+          {# 3x2 Clickable Service Tiles (submits chosen sector + clicked service) #}
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="group" aria-label="Choose a service">
+            {% for cat in categories|slice:":6" %}
+            <button type="submit" name="category" value="{{ cat.slug }}" class="group text-left p-3 rounded-xl bg-[var(--sv-surface-sunken)] hover:bg-[var(--sv-accent-soft)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] transition-all cursor-pointer flex items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-[var(--sv-surface)] text-[var(--sv-accent)] border border-[var(--sv-line)] group-hover:border-[var(--sv-accent-soft-border)] grid place-items-center shrink-0">
+                {% if cat.icon == "bolt" %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                {% elif cat.icon == "droplet" %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                {% elif cat.icon == "snowflake" %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4"/></svg>
+                {% elif cat.icon == "hammer" %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/></svg>
+                {% elif cat.icon == "paint-brush" %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/></svg>
+                {% else %}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                {% endif %}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-[var(--sv-ink)] group-hover:text-[var(--sv-accent)] truncate">{{ cat.name }}</div>
+                {% if cat.price_hint %}
+                  <div class="font-mono-num text-[11px] text-[var(--sv-muted)]">From {{ cat.price_hint }}</div>
+                {% endif %}
+              </div>
+            </button>
+            {% endfor %}
           </div>
         </form>
-
-        <div class="flex flex-wrap gap-8 mt-8 tabular-nums" aria-label="Sahayvo at a glance">
-          <div>
-            <strong class="block text-2xl font-extrabold text-[var(--sv-on-dark)]">{{ stats.workers|default:0 }}</strong>
-            <span class="text-sm text-[var(--sv-on-dark-muted)]">Listed providers</span>
-          </div>
-          <div>
-            <strong class="block text-2xl font-extrabold text-[var(--sv-on-dark)]">{{ stats.completed|default:0 }}</strong>
-            <span class="text-sm text-[var(--sv-on-dark-muted)]">Completed bookings</span>
-          </div>
-          <div>
-            <strong class="block text-2xl font-extrabold text-[var(--sv-on-dark)]">{{ stats.areas|default:0 }}</strong>
-            <span class="text-sm text-[var(--sv-on-dark-muted)]">Localities covered</span>
-          </div>
-          <div>
-            <strong class="block text-2xl font-extrabold text-[var(--sv-on-dark)]">{{ stats.reviews|default:0 }}</strong>
-            <span class="text-sm text-[var(--sv-on-dark-muted)]">Booking-verified reviews</span>
-          </div>
-        </div>
       </div>
 
-      <div class="lg:col-span-5 hidden lg:block">
-        <div class="bg-[var(--sv-surface)] text-[var(--sv-ink-900)] border border-[var(--sv-line)] rounded-[18px] p-6 shadow-2xl max-w-sm ml-auto" aria-label="Illustrative Trust Score example">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold uppercase tracking-widest text-[var(--sv-ink-500)]">Worked example</span>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sv-info-bg)] text-[var(--sv-info)]">Illustration</span>
+      {# Right Column: Animated 2x2 Photorealistic Home-Service Collage + Optional Video Tile #}
+      <div class="lg:col-span-6">
+        <div id="sv-hero-collage" class="relative">
+          <div class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Home services live showcase">
+            <div class="space-y-3 sm:space-y-4 sv-float-a">
+              {# Primary Collage Tile (Electrical — optional looping video slot + Ken Burns photo motion) #}
+              <a href="{% url 'workers:search' %}?category=electrical" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
+                {% if has_hero_video %}
+                  <video id="sv-hero-video" class="w-full h-full object-cover" autoplay muted loop playsinline poster="{% static 'images/collage-electrical.jpg' %}" aria-hidden="true">
+                    <source src="{% static 'videos/hero-loop.mp4' %}" type="video/mp4">
+                  </video>
+                {% else %}
+                  <img src="{% static 'images/collage-electrical.jpg' %}" alt="Indian electrician inspecting a modern home switchboard" class="w-full h-full object-cover sv-kb-a group-hover:scale-105 transition-transform duration-500">
+                {% endif %}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25 pointer-events-none"></div>
+                <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white">
+                  <span class="relative flex h-2 w-2" aria-hidden="true">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2DD4BF] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-[#2DD4BF]"></span>
+                  </span>
+                  <span id="sv-live-sector-ticker" class="transition-opacity duration-200">Alpha 1 · ID Verified</span>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white">
+                    <span class="w-2 h-2 rounded-full bg-[#C84B31]" aria-hidden="true"></span>
+                    Electrical
+                  </span>
+                  <span class="text-[11px] font-medium text-white/85 group-hover:translate-x-0.5 transition-transform">Explore &rarr;</span>
+                </div>
+              </a>
+
+              {# Tile 2: AC Service #}
+              <a href="{% url 'workers:search' %}?category=ac-repair" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
+                <img src="{% static 'images/collage-ac.jpg' %}" alt="AC technician servicing a split air conditioner in a sunlit room" class="w-full h-full object-cover sv-kb-c group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+                <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white">
+                    <span class="w-2 h-2 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
+                    AC Service
+                  </span>
+                  <span class="text-[11px] font-medium text-white/85 group-hover:translate-x-0.5 transition-transform">Explore &rarr;</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="space-y-3 sm:space-y-4 pt-4 sm:pt-6 sv-float-b">
+              {# Tile 3: Plumbing #}
+              <a href="{% url 'workers:search' %}?category=plumbing" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/3.2]">
+                <img src="{% static 'images/collage-plumbing.jpg' %}" alt="Plumber installing a modern stainless-steel kitchen mixer tap" class="w-full h-full object-cover sv-kb-b group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+                <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white">
+                    <span class="w-2 h-2 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
+                    Plumbing
+                  </span>
+                  <span class="text-[11px] font-medium text-white/85 group-hover:translate-x-0.5 transition-transform">Explore &rarr;</span>
+                </div>
+              </a>
+
+              {# Tile 4: Carpentry & Home Care #}
+              <a href="{% url 'workers:search' %}?category=carpentry" class="group block relative rounded-2xl overflow-hidden border border-[var(--sv-line)] bg-[var(--sv-surface)] shadow-md aspect-[4/4.3]">
+                <img src="{% static 'images/collage-carpentry.jpg' %}" alt="Carpenter fitting hinges on warm-oak kitchen cabinetry" class="w-full h-full object-cover sv-kb-d group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+                <div class="absolute inset-x-0 bottom-0 p-3.5 flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white">
+                    <span class="w-2 h-2 rounded-full bg-[#F59E0B]" aria-hidden="true"></span>
+                    Carpentry &amp; Home Care
+                  </span>
+                  <span class="text-[11px] font-medium text-white/85 group-hover:translate-x-0.5 transition-transform">Explore &rarr;</span>
+                </div>
+              </a>
+            </div>
           </div>
 
-          <div class="flex items-center gap-4 mb-5">
-            <div class="sv-ring" style="--value: 81.5" role="img" aria-label="Example Trust Score 81.5 out of 100">
-              <div>
-                <strong class="block text-2xl font-extrabold tabular-nums">81.5</strong>
-                <span class="text-[11px] font-semibold text-[var(--sv-ink-500)]">of 100</span>
-              </div>
-            </div>
-            <div>
-              <div class="font-bold text-base">Good</div>
-              <div class="text-xs text-[var(--sv-ink-500)] mt-0.5">Medium confidence · 8 completed jobs</div>
-            </div>
+          {% if has_hero_video %}
+          <div class="mt-3 flex justify-end">
+            <button id="sv-hero-motion-toggle" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[var(--sv-surface)] text-[var(--sv-muted)] hover:text-[var(--sv-ink)] border border-[var(--sv-line)] shadow-2xs cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--sv-teal)]" aria-hidden="true"></span>
+              <span id="sv-hero-motion-label">Pause motion</span>
+            </button>
           </div>
-
-          <ul class="space-y-3.5 text-sm">
-            <li>
-              <div class="flex justify-between items-baseline mb-1">
-                <strong class="font-semibold">Job completion</strong>
-                <span class="font-bold tabular-nums">88.9</span>
-              </div>
-              <div class="h-2 rounded-full bg-[var(--sv-track)] overflow-hidden">
-                <span class="block h-full rounded-full bg-[var(--sv-score-excellent)]" style="width: 89%"></span>
-              </div>
-            </li>
-            <li>
-              <div class="flex justify-between items-baseline mb-1">
-                <strong class="font-semibold">Punctuality</strong>
-                <span class="font-bold tabular-nums">87.5</span>
-              </div>
-              <div class="h-2 rounded-full bg-[var(--sv-track)] overflow-hidden">
-                <span class="block h-full rounded-full bg-[var(--sv-score-excellent)]" style="width: 88%"></span>
-              </div>
-            </li>
-            <li>
-              <div class="flex justify-between items-baseline mb-1">
-                <strong class="font-semibold">Complaint record</strong>
-                <span class="font-bold tabular-nums">62.5</span>
-              </div>
-              <div class="h-2 rounded-full bg-[var(--sv-track)] overflow-hidden">
-                <span class="block h-full rounded-full bg-[var(--sv-score-fair)]" style="width: 63%"></span>
-              </div>
-            </li>
-          </ul>
-
-          <a href="{% url 'dashboard:trust_explained' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-accent-text)] hover:underline mt-5">
-            See the full calculation
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-{# ===================== Popular service categories ===================== #}
-<section class="py-16 lg:py-20" aria-labelledby="categories-title">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto text-center mb-10">
-      <h2 id="categories-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)]">What do you need help with?</h2>
-      <p class="text-[var(--sv-ink-500)] mt-2">Choose a service to discover trusted providers ranked for your Greater Noida locality.</p>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-5">
-      {% for category in categories|slice:":8" %}
-      <a href="{% url 'workers:search' %}?category={{ category.slug }}" class="group flex flex-col items-start gap-3 p-5 rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] hover:border-[var(--sv-line-strong)] shadow-xs hover:shadow-md transition-all">
-        <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-        </span>
-        <div>
-          <h3 class="font-bold text-base text-[var(--sv-ink-900)] group-hover:text-[var(--sv-accent-text)] transition-colors">{{ category.name }}</h3>
-          {% if category.description %}
-            <p class="text-xs sm:text-sm text-[var(--sv-ink-500)] mt-1 leading-snug">{{ category.description }}</p>
           {% endif %}
         </div>
-      </a>
-      {% endfor %}
+      </div>
+
     </div>
 
-    <div class="text-center mt-8">
-      <a href="{% url 'services:categories' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-50)] text-[var(--sv-accent-text-strong)] border border-[var(--sv-forest-100)] hover:bg-[var(--sv-forest-100)] transition-colors">
-        Browse all services and localities
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
+    {# Plain 4-Item Trust Bar (No Awkward Zeros) #}
+    <div class="mt-10 pt-8 border-t border-[var(--sv-line)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Why homeowners choose Sahayvo">
+      {% for item in trust_strip %}
+      <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)]">
+        <span class="w-10 h-10 rounded-xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)] grid place-items-center shrink-0 {% if item.icon == 'shield' or item.icon == 'pin' %}text-[var(--sv-teal)]{% elif item.icon == 'star' %}text-[var(--sv-amber)]{% else %}text-[var(--sv-accent)]{% endif %}">
+          {% if item.icon == "shield" %}
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          {% elif item.icon == "star" %}
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {% elif item.icon == "wallet" %}
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          {% else %}
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          {% endif %}
+        </span>
+        <div class="min-w-0">
+          <div class="font-bold text-sm text-[var(--sv-ink)] truncate">{{ item.title }}</div>
+          <div class="text-xs text-[var(--sv-muted)] truncate">{{ item.subtitle }}</div>
+        </div>
+      </div>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-{# ===================== How Sahayvo works ===================== #}
-<section class="py-16 lg:py-20 bg-[var(--sv-surface-sunken)] border-y border-[var(--sv-line)]" aria-labelledby="how-title">
+{# ===================== 2. Section A — Simple Trust & Ratings ===================== #}
+<section id="trust-ratings" class="py-14 lg:py-20" aria-labelledby="trust-title">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto text-center mb-10">
-      <h2 id="how-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)]">From search to a job well done</h2>
-      <p class="text-[var(--sv-ink-500)] mt-2">Four transparent steps — every completed booking helps the next customer choose with confidence.</p>
+    <div class="max-w-2xl mb-10">
+      <h2 id="trust-title" class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">
+        Simple, honest ratings you can trust.
+      </h2>
+      <p class="text-sm sm:text-base text-[var(--sv-muted)] mt-2 leading-relaxed">
+        Every worker has a Trust Score out of 100 built only from real completed bookings—never paid ads.
+      </p>
     </div>
 
-    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <li class="p-6 rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
-        <div class="w-10 h-10 rounded-full bg-[var(--sv-forest-700)] text-white font-extrabold grid place-items-center mb-4">1</div>
-        <h3 class="font-bold text-lg text-[var(--sv-ink-900)] mb-1.5">Search your locality</h3>
-        <p class="text-sm text-[var(--sv-ink-500)] leading-relaxed">Pick a service and your sector in Greater Noida. Sahayvo ranks nearby providers and explains why each one is shown.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-[var(--sv-teal-soft)] text-[var(--sv-teal)] grid place-items-center mb-4">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Verified Identity</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          Basic ID checked privately before listing. ID documents are stored separately and never shown on public pages.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-[var(--sv-accent-soft)] text-[var(--sv-accent)] grid place-items-center mb-4">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Only Real Customers Review</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          No fake ratings from outsiders. Only someone who booked and completed a job with a worker can rate their visit.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-[var(--sv-amber-soft)] text-[var(--sv-amber)] grid place-items-center mb-4">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Fair Start for New Workers</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          New workers get fair visibility instead of starting at zero, unlocking their live score after 3 completed bookings.
+        </p>
+      </div>
+    </div>
+
+    {# Collapsible Drawer: 6 Rule-Based Weights #}
+    <div class="mt-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden">
+      <button id="sv-score-drawer-toggle" type="button" aria-expanded="false" aria-controls="sv-score-drawer-panel" class="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm sm:text-base text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)] transition-colors cursor-pointer">
+        <span>See how the 100-point score works</span>
+        <svg id="sv-score-drawer-icon" class="w-5 h-5 text-[var(--sv-muted)] transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="sv-score-drawer-panel" class="hidden px-6 pb-6 pt-2 border-t border-[var(--sv-line)]">
+        <p class="text-xs sm:text-sm text-[var(--sv-muted)] mb-4">
+          Every worker's score combines six open, rule-based factors measured from completed bookings:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {% for signal in trust_signals %}
+          <div class="p-4 rounded-xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <strong class="text-sm font-bold text-[var(--sv-ink)]">{{ signal.label }}</strong>
+              <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--sv-surface)] border border-[var(--sv-line)] text-[var(--sv-accent)]">{{ signal.weight }}%</span>
+            </div>
+            <p class="text-xs text-[var(--sv-muted)] leading-relaxed">{{ signal.detail }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===================== 3. Section B — Worker Empowerment ===================== #}
+<section id="for-workers" class="py-14 lg:py-20 bg-[var(--sv-surface-sunken)] border-y border-[var(--sv-line)]" aria-labelledby="workers-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-3xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 sm:p-10 lg:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--sv-teal)] mb-2">
+          Looking for regular work in your area? Join Sahayvo for free.
+        </p>
+        <h2 id="workers-title" class="text-2xl sm:text-4xl font-bold text-[var(--sv-ink)] mb-3">
+          Good work should build your name.
+        </h2>
+        <p class="text-sm sm:text-base text-[var(--sv-muted)] leading-relaxed mb-6">
+          Show photos of your work, choose the exact sectors you want to work in, and keep 100% of your earnings—zero commission.
+        </p>
+
+        <ul class="space-y-3 text-sm text-[var(--sv-ink)] mb-7">
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-[var(--sv-teal)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            <span>Upload photos of your finished jobs so customers trust your work</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-[var(--sv-teal)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            <span>Choose only the sectors you cover (like Alpha 1 or Alpha 2)</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-[var(--sv-teal)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            <span>Get paid directly in Cash or UPI — no platform cut</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-[var(--sv-teal)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            <span>No formal degree required — basic ID verification gets you started</span>
+          </li>
+        </ul>
+
+        <a href="{% url 'accounts:register' %}?role=worker" class="inline-flex items-center px-6 py-3 rounded-xl text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors">
+          Join as a Worker — It's Free
+        </a>
+      </div>
+
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+        <div class="p-5 rounded-2xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+          <div class="font-mono-num text-2xl font-bold text-[var(--sv-accent)] mb-1">0%</div>
+          <div class="text-sm font-bold text-[var(--sv-ink)]">Platform cut</div>
+          <p class="text-xs text-[var(--sv-muted)] mt-1">Keep every rupee paid in Cash or UPI.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+          <div class="font-mono-num text-2xl font-bold text-[var(--sv-teal)] mb-1">100%</div>
+          <div class="text-sm font-bold text-[var(--sv-ink)]">Your sectors</div>
+          <p class="text-xs text-[var(--sv-muted)] mt-1">Work only in blocks close to home.</p>
+        </div>
+        <div class="col-span-2 p-5 rounded-2xl bg-[var(--sv-surface-sunken)] border border-[var(--sv-line)]">
+          <div class="text-sm font-bold text-[var(--sv-ink)] mb-1">Both roles on one login</div>
+          <p class="text-xs text-[var(--sv-muted)] leading-relaxed">
+            Already have a customer account? Enable Worker mode anytime from Account Settings without creating a second account.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===================== 4. Section C — How It Works (3 Simple Steps) ===================== #}
+<section id="how-it-works" class="py-14 lg:py-20" aria-labelledby="how-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-10">
+      <h2 id="how-title" class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">How It Works</h2>
+      <p class="text-sm sm:text-base text-[var(--sv-muted)] mt-2">From picking a service to paying directly—three straightforward steps.</p>
+    </div>
+
+    <ol class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <li class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <span class="font-mono-num inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--sv-accent)] text-white text-sm font-bold mb-4">1</span>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Pick a service &amp; your sector</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          Choose what needs fixing and select your exact sector in Greater Noida—like Alpha 1, Beta 2, or Gaur City 1.
+        </p>
       </li>
-      <li class="p-6 rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
-        <div class="w-10 h-10 rounded-full bg-[var(--sv-forest-700)] text-white font-extrabold grid place-items-center mb-4">2</div>
-        <h3 class="font-bold text-lg text-[var(--sv-ink-900)] mb-1.5">Compare Trust Scores</h3>
-        <p class="text-sm text-[var(--sv-ink-500)] leading-relaxed">Inspect any provider's 0–100 Trust Score, its six weighted signals, and booking-verified reviews.</p>
+      <li class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <span class="font-mono-num inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--sv-teal)] text-white text-sm font-bold mb-4">2</span>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Compare verified workers &amp; past work</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          Check each worker's Trust Score, customer reviews from real jobs, and past job photos before sending a booking request.
+        </p>
       </li>
-      <li class="p-6 rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
-        <div class="w-10 h-10 rounded-full bg-[var(--sv-forest-700)] text-white font-extrabold grid place-items-center mb-4">3</div>
-        <h3 class="font-bold text-lg text-[var(--sv-ink-900)] mb-1.5">Book a time slot</h3>
-        <p class="text-sm text-[var(--sv-ink-500)] leading-relaxed">Send a booking request with your preferred date and slot. Your phone and address stay private until accepted.</p>
-      </li>
-      <li class="p-6 rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
-        <div class="w-10 h-10 rounded-full bg-[var(--sv-forest-700)] text-white font-extrabold grid place-items-center mb-4">4</div>
-        <h3 class="font-bold text-lg text-[var(--sv-ink-900)] mb-1.5">Review the job</h3>
-        <p class="text-sm text-[var(--sv-ink-500)] leading-relaxed">After completion, confirm punctuality, agreed pricing, and rating — updating the provider's Trust Score.</p>
+      <li class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <span class="font-mono-num inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--sv-ink)] text-[var(--sv-bg)] text-sm font-bold mb-4">3</span>
+        <h3 class="text-lg font-bold text-[var(--sv-ink)] mb-1.5">Get the job done &amp; pay Cash/UPI directly</h3>
+        <p class="text-sm text-[var(--sv-muted)] leading-relaxed">
+          Once the work is complete, pay the worker directly via Cash or UPI and leave an honest booking review.
+        </p>
       </li>
     </ol>
   </div>
 </section>
 
-{# ===================== Why choose Sahayvo ===================== #}
-<section class="py-16 lg:py-20" aria-labelledby="why-title">
+{# ===================== 5. Section D — Greater Noida Sectors ===================== #}
+<section id="sectors" class="py-14 lg:py-20 bg-[var(--sv-surface-sunken)] border-y border-[var(--sv-line)]" aria-labelledby="sectors-title">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      <div class="lg:col-span-4">
-        <h2 id="why-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)] mb-3">Trust you can verify, not take on faith</h2>
-        <p class="text-[var(--sv-ink-500)] leading-relaxed mb-5">
-          Ordinary directories show anonymous ratings anyone can post. Sahayvo scores providers strictly on what happened in real bookings — and shows the math.
-        </p>
-        <a href="{% url 'dashboard:trust_explained' %}" class="inline-flex items-center px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white hover:bg-[var(--sv-forest-800)] transition-colors">
-          How the Trust Score works
-        </a>
-      </div>
+    <div class="max-w-2xl mb-10">
+      <h2 id="sectors-title" class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">Available across Greater Noida</h2>
+      <p class="text-sm sm:text-base text-[var(--sv-muted)] mt-2">
+        Tap your sector to see local workers who serve your exact block.
+      </p>
+    </div>
 
-      <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Evidence-based score</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">Derived from completion, punctuality, feedback, upheld complaints, cancellations, and pricing accuracy.</p>
-          </div>
-        </div>
-
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Explainable recommendations</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">Every Trust Score shows its component breakdown, and every search result includes a plain-language reason.</p>
-          </div>
-        </div>
-
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-ochre-100)] text-[var(--sv-ochre-700)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Fair to new workers</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">New providers display "Not Enough Data Yet" instead of 0, and recommendations reserve a discovery slot for newcomers.</p>
-          </div>
-        </div>
-
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Verified reviews only</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">Only customers with a completed booking can submit a review, preventing fake or paid ratings.</p>
-          </div>
-        </div>
-
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Privacy-first by design</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">Customer addresses stay hidden until acceptance, and worker verification IDs live in private storage accessible only to admins.</p>
-          </div>
-        </div>
-
-        <div class="flex gap-4">
-          <span class="w-11 h-11 rounded-xl bg-[var(--sv-forest-50)] text-[var(--sv-accent-text)] grid place-items-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
-          </span>
-          <div>
-            <h3 class="font-bold text-base text-[var(--sv-ink-900)]">Fair complaint review</h3>
-            <p class="text-sm text-[var(--sv-ink-500)] mt-1">Complaints affect a provider's Trust Score only after administrator investigation and formal uphold.</p>
-          </div>
+    {% regroup localities by zone as zone_groups %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {% for group in zone_groups %}
+      <div class="p-6 rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-xs">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-muted)] mb-3.5">{{ group.grouper }}</h3>
+        <div class="flex flex-wrap gap-2">
+          {% for loc in group.list %}
+            <a href="{% url 'workers:search' %}?area={{ loc.slug }}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] transition-colors">
+              {{ loc.name }}
+            </a>
+          {% endfor %}
         </div>
       </div>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-{# ===================== Trust Score breakdown ===================== #}
-<section class="py-16 lg:py-20 bg-[var(--sv-surface-sunken)] border-y border-[var(--sv-line)]" aria-labelledby="trust-title">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      <div class="lg:col-span-5">
-        <h2 id="trust-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)] mb-3">Six signals, one score out of 100</h2>
-        <p class="text-[var(--sv-ink-500)] leading-relaxed mb-5">
-          Sahayvo's Trust Score is a transparent, rule-based weighted average measured strictly from verified bookings — never an opaque black-box model.
-        </p>
-        <ul class="space-y-2.5 text-sm text-[var(--sv-ink-700)] mb-6">
-          <li class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[var(--sv-accent-text)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-            Shown only after 3 completed bookings
-          </li>
-          <li class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[var(--sv-accent-text)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-            Bayesian-smoothed ratings prevent single-review distortion
-          </li>
-          <li class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[var(--sv-accent-text)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
-            Only administrator-upheld complaints impact score
-          </li>
-        </ul>
-        <a href="{% url 'dashboard:trust_explained' %}" class="inline-flex items-center px-4 py-2.5 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] text-white hover:bg-[var(--sv-forest-800)] transition-colors">
-          Read the full explanation
-        </a>
-      </div>
-
-      <div class="lg:col-span-7">
-        <div class="rounded-xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 shadow-sm">
-          <h3 class="text-xs font-semibold uppercase tracking-widest text-[var(--sv-ink-500)] mb-4">Component weights</h3>
-          <ul class="space-y-4">
-            {% for label, percent in weights %}
-            <li class="grid grid-cols-12 items-center gap-3 text-sm">
-              <span class="col-span-5 sm:col-span-4 font-semibold text-[var(--sv-ink-900)]">{{ label }}</span>
-              <div class="col-span-5 sm:col-span-6 h-2.5 rounded-full bg-[var(--sv-track)] overflow-hidden" role="img" aria-label="{{ label }}: {{ percent }}% of the Trust Score">
-                <span class="block h-full rounded-full bg-[var(--sv-score-good)]" style="width: {% widthratio percent 25 100 %}%"></span>
-              </div>
-              <span class="col-span-2 text-right font-bold tabular-nums text-[var(--sv-ink-900)]">{{ percent }}%</span>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
+{# ===================== 6. Section E — Common Questions (FAQ) ===================== #}
+<section id="faq" class="py-14 lg:py-20" aria-labelledby="faq-title">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10">
+      <h2 id="faq-title" class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">Common questions</h2>
+      <p class="text-sm text-[var(--sv-muted)] mt-2">Quick answers for homeowners and workers across Greater Noida.</p>
     </div>
-  </div>
-</section>
 
-{# ===================== Call to action ===================== #}
-<section class="py-16 lg:py-20" aria-labelledby="cta-title">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="rounded-[18px] bg-[var(--sv-ink-950)] text-white border border-[var(--sv-line)] p-8 sm:p-10 lg:p-12">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-7">
-          <h2 id="cta-title" class="text-2xl sm:text-3xl font-bold text-white mb-2">Ready to book with confidence?</h2>
-          <p class="text-[var(--sv-on-dark-muted)] text-sm sm:text-base leading-relaxed">
-            Create one Sahayvo account to book trusted local professionals — or add the provider role anytime to build your own verifiable reputation.
-          </p>
+    <div class="space-y-3">
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden">
+        <button type="button" data-faq-trigger aria-expanded="true" aria-controls="faq-panel-1" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[var(--sv-ink)] cursor-pointer">
+          <span>How do I pay the worker?</span>
+          <svg data-faq-icon class="w-5 h-5 text-[var(--sv-muted)] transition-transform rotate-180 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="faq-panel-1" class="px-6 pb-5 text-sm text-[var(--sv-muted)] leading-relaxed">
+          You pay the worker directly via Cash or UPI after the work is done. Sahayvo takes 0% commission so workers keep their full earnings.
         </div>
-        <div class="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
-          {% if user.is_authenticated %}
-            <a href="{% url 'workers:search' %}" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[var(--sv-forest-600)] hover:bg-[var(--sv-forest-700)] text-white transition-colors">Find a provider</a>
-            <a href="{% url 'accounts:home' %}" class="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#111827] hover:bg-gray-100 transition-colors">Go to my dashboard</a>
-          {% else %}
-            <a href="{% url 'accounts:register' %}" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[var(--sv-forest-600)] hover:bg-[var(--sv-forest-700)] text-white transition-colors">Sign up as a customer</a>
-            <a href="{% url 'accounts:register' %}?role=worker" class="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#111827] hover:bg-gray-100 transition-colors">Join as a provider</a>
-          {% endif %}
+      </div>
+
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden">
+        <button type="button" data-faq-trigger aria-expanded="false" aria-controls="faq-panel-2" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[var(--sv-ink)] cursor-pointer">
+          <span>How are workers verified?</span>
+          <svg data-faq-icon class="w-5 h-5 text-[var(--sv-muted)] transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="faq-panel-2" class="hidden px-6 pb-5 text-sm text-[var(--sv-muted)] leading-relaxed">
+          Workers upload an ID document into private admin-only storage (never visible on public URLs). Once reviewed by an administrator, their profile receives a Verified Identity badge.
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden">
+        <button type="button" data-faq-trigger aria-expanded="false" aria-controls="faq-panel-3" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[var(--sv-ink)] cursor-pointer">
+          <span>Can I join as a worker without a degree or certificate?</span>
+          <svg data-faq-icon class="w-5 h-5 text-[var(--sv-muted)] transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="faq-panel-3" class="hidden px-6 pb-5 text-sm text-[var(--sv-muted)] leading-relaxed">
+          Yes. No formal degree is required—basic ID verification gets you started, and you can upload photos of your finished jobs to show homeowners your skill. ITI certificates are optional.
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] overflow-hidden">
+        <button type="button" data-faq-trigger aria-expanded="false" aria-controls="faq-panel-4" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[var(--sv-ink)] cursor-pointer">
+          <span>How do new workers get their first bookings?</span>
+          <svg data-faq-icon class="w-5 h-5 text-[var(--sv-muted)] transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="faq-panel-4" class="hidden px-6 pb-5 text-sm text-[var(--sv-muted)] leading-relaxed">
+          New workers never start with a 0/100 score. Search results give newly verified workers fair visibility in their chosen sectors until they complete 3 bookings and unlock their full Trust Score.
         </div>
       </div>
     </div>

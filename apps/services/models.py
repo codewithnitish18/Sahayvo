@@ -28,17 +28,45 @@ class ServiceCategory(models.Model):
         return reverse("workers:search") + f"?category={self.slug}"
 
 
-class ServiceArea(models.Model):
-    """A locality of Greater Noida grouped into zones for nearby matching."""
+class City(models.Model):
+    """A city where Sahayvo operates, enabling multi-city expansion."""
 
     name = models.CharField(max_length=80, unique=True)
-    zone = models.CharField(max_length=60, db_index=True)
-    city = models.CharField(max_length=60, default="Greater Noida")
-    pincode = models.CharField(max_length=6, blank=True)
+    slug = models.SlugField(max_length=80, unique=True)
+    state = models.CharField(max_length=80, default="Uttar Pradesh")
     is_active = models.BooleanField(default=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ["zone", "name"]
+        ordering = ["display_order", "name"]
+        verbose_name_plural = "cities"
+
+    def __str__(self) -> str:
+        return f"{self.name}, {self.state}"
+
+
+class Locality(models.Model):
+    """A hyperlocal sector or neighborhood within a City."""
+
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name="localities")
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(max_length=80)
+    pincode = models.CharField(max_length=6, blank=True)
+    zone = models.CharField(max_length=80, db_index=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["city__display_order", "display_order", "name"]
+        verbose_name_plural = "localities"
+        constraints = [
+            models.UniqueConstraint(fields=["city", "slug"], name="uq_city_locality_slug")
+        ]
 
     def __str__(self) -> str:
         return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("workers:search") + f"?area={self.slug}"

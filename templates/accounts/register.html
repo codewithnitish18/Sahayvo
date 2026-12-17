@@ -6,9 +6,9 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
     <div class="lg:col-span-7">
       <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] shadow-sm p-6 sm:p-8 h-full">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sv-ink-900)]">Create your Sahayvo account</h1>
-        <p class="text-sm text-[var(--sv-ink-500)] mt-1 mb-6">
-          Already have an account? <a href="{% url 'accounts:login' %}" class="font-semibold text-[var(--sv-accent-text)] hover:underline">Log in</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--sv-ink)]">Create your Sahayvo account</h1>
+        <p class="text-sm text-[var(--sv-muted)] mt-1 mb-6">
+          Already have an account? <a href="{% url 'accounts:login' %}" class="font-semibold text-[var(--sv-accent)] hover:underline">Log in</a>
         </p>
 
         <form method="post" novalidate>
@@ -22,14 +22,14 @@
           {% endif %}
 
           <fieldset class="mb-5">
-            <legend class="block text-sm font-semibold text-[var(--sv-ink-700)] mb-2">
-              {{ form.role.label }} <span class="text-[#B91C1C]" aria-hidden="true">*</span>
+            <legend class="block text-sm font-semibold text-[var(--sv-ink-soft)] mb-2">
+              {{ form.role.label }} <span class="text-[var(--sv-accent)]" aria-hidden="true">*</span>
             </legend>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {% for choice in form.role %}
-              <label for="{{ choice.id_for_label }}" class="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--sv-line-strong)] bg-[var(--sv-surface-sunken)] hover:border-[var(--sv-forest-600)] cursor-pointer has-[:checked]:border-[var(--sv-forest-600)] has-[:checked]:bg-[var(--sv-forest-50)] transition-colors">
+              <label for="{{ choice.id_for_label }}" class="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--sv-line-strong)] bg-[var(--sv-surface-sunken)] hover:border-[var(--sv-accent)] cursor-pointer has-[:checked]:border-[var(--sv-accent)] has-[:checked]:bg-[var(--sv-accent-soft)] transition-colors">
                 {{ choice.tag }}
-                <span class="text-sm font-semibold text-[var(--sv-ink-900)]">{{ choice.choice_label }}</span>
+                <span class="text-sm font-semibold text-[var(--sv-ink)]">{{ choice.choice_label }}</span>
               </label>
               {% endfor %}
             </div>
@@ -55,56 +55,56 @@
           {% include "includes/form_field.html" with field=form.password1 %}
           {% include "includes/form_field.html" with field=form.password2 %}
 
-          <button type="submit" class="w-full py-3 px-4 rounded-[10px] text-sm font-semibold bg-[var(--sv-forest-700)] hover:bg-[var(--sv-forest-800)] text-white transition-colors cursor-pointer mt-2">
+          <button type="submit" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-[var(--sv-accent)] hover:bg-[var(--sv-accent-hover)] text-white transition-colors cursor-pointer mt-2">
             Create account
           </button>
 
-          <p class="text-xs text-[var(--sv-ink-500)] text-center mt-4 leading-relaxed">
-            Your locality is used only to recommend nearby providers in Greater Noida. Your phone number is shared with a provider only after they accept your booking.
+          <p class="text-xs text-[var(--sv-muted)] text-center mt-4 leading-relaxed">
+            Your sector is used only to match nearby workers. Your phone number stays private until a worker accepts your booking.
           </p>
         </form>
       </div>
     </div>
 
     <aside class="lg:col-span-5" aria-labelledby="benefits-title">
-      <div class="rounded-2xl bg-[var(--sv-ink-950)] text-white border border-[var(--sv-line)] p-6 sm:p-8 h-full flex flex-col">
-        <span class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-[var(--sv-on-dark-muted)] mb-5">
-          Free to join
+      <div class="rounded-2xl bg-[var(--sv-surface)] border border-[var(--sv-line)] p-6 sm:p-8 h-full flex flex-col">
+        <span class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[var(--sv-accent-soft)] border border-[var(--sv-accent-soft-border)] text-xs font-semibold text-[var(--sv-accent)] mb-5">
+          Free to join · Greater Noida
         </span>
-        <h2 id="benefits-title" class="text-xl sm:text-2xl font-bold text-white mb-6">One account for booking and for earning</h2>
+        <h2 id="benefits-title" class="text-xl sm:text-2xl font-bold text-[var(--sv-ink)] mb-6">One account for booking and for earning</h2>
 
         <ul class="space-y-5 text-sm">
           <li class="flex gap-3.5">
-            <span class="w-9 h-9 rounded-lg bg-white/10 text-[var(--sv-on-dark-accent)] grid place-items-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-[var(--sv-accent-soft)] text-[var(--sv-accent)] grid place-items-center shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </span>
             <div>
-              <strong class="block text-white">Customers</strong>
-              <span class="text-[var(--sv-on-dark-muted)]">Discover nearby providers ranked by booking-based Trust Scores with plain-language explanations.</span>
+              <strong class="block text-[var(--sv-ink)]">Homeowners</strong>
+              <span class="text-[var(--sv-muted)]">Compare nearby workers ranked by real completed bookings—never paid ads.</span>
             </div>
           </li>
           <li class="flex gap-3.5">
-            <span class="w-9 h-9 rounded-lg bg-white/10 text-[var(--sv-on-dark-accent)] grid place-items-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-[var(--sv-teal-soft)] text-[var(--sv-teal)] grid place-items-center shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </span>
             <div>
-              <strong class="block text-white">Service providers</strong>
-              <span class="text-[var(--sv-on-dark-muted)]">Receive verified booking requests in your localities and build a reputation with every completed job.</span>
+              <strong class="block text-[var(--sv-ink)]">Skilled Workers</strong>
+              <span class="text-[var(--sv-muted)]">Keep 100% of direct Cash/UPI earnings, pick your exact sectors, and showcase real job photos.</span>
             </div>
           </li>
           <li class="flex gap-3.5">
-            <span class="w-9 h-9 rounded-lg bg-white/10 text-[var(--sv-on-dark-accent)] grid place-items-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-[var(--sv-surface-sunken)] text-[var(--sv-ink)] border border-[var(--sv-line)] grid place-items-center shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
             </span>
             <div>
-              <strong class="block text-white">Both roles, one login</strong>
-              <span class="text-[var(--sv-on-dark-muted)]">Enable the other role anytime from Account Settings without creating a duplicate account.</span>
+              <strong class="block text-[var(--sv-ink)]">Both roles, one login</strong>
+              <span class="text-[var(--sv-muted)]">Enable the other role anytime from Account Settings without creating a duplicate account.</span>
             </div>
           </li>
         </ul>
 
-        <p class="text-xs text-[var(--sv-on-dark-muted)] mt-auto pt-8">
-          Sahayvo · Greater Noida, Uttar Pradesh
+        <p class="text-xs text-[var(--sv-muted)] mt-auto pt-8">
+          Sahayvo · Good work should build your name.
         </p>
       </div>
     </aside>

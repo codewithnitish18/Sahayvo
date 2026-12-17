@@ -1,52 +1,53 @@
-<footer class="bg-[var(--sv-ink-950)] text-[var(--sv-on-dark-muted)] border-t border-[var(--sv-line)] mt-auto">
+<footer class="bg-[var(--sv-surface)] border-t border-[var(--sv-line)] text-[var(--sv-muted)] mt-auto">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-4">
-        <a href="{% url 'dashboard:landing' %}" class="sv-brand-light inline-flex items-center gap-2.5 font-extrabold text-xl tracking-tight text-white no-underline">
-          <span class="sv-brand-mark w-8 h-8 rounded-[10px] bg-[var(--sv-forest-700)] text-white grid place-items-center shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </span>
-          <span>Sahay<span class="text-[var(--sv-on-dark-accent)]">vo</span></span>
+        <a href="{% url 'dashboard:landing' %}" class="inline-flex items-center gap-2.5 font-display font-extrabold text-xl tracking-tight text-[var(--sv-ink)] no-underline">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#C84B31"/>
+            <path d="M12 20.5L20 13l8 7.5V29a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 12 29v-8.5z" stroke="#FBF9F5" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M16.5 22.5l2.3 2.3 4.8-5.1" stroke="#FBF9F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32.5" cy="8.5" r="4.5" fill="#0F766E" stroke="#FBF9F5" stroke-width="1.6"/>
+          </svg>
+          <span>Sahay<span class="text-[var(--sv-accent)]">vo</span></span>
         </a>
         <p class="text-sm mt-3 leading-relaxed">
-          Find reliable services. Empower skilled workers.<br>
-          Transparent, booking-based Trust Scores for local services in Greater Noida, Uttar Pradesh.
+          Good work should build your name.<br>
+          Trusted local workers across Greater Noida, Uttar Pradesh.
         </p>
       </div>
 
       <div class="lg:col-span-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Customers</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-ink)] mb-3">Homeowners</h3>
         <ul class="space-y-2 text-sm">
-          <li><a href="{% url 'workers:search' %}" class="hover:text-white transition-colors">Find providers</a></li>
-          <li><a href="{% url 'services:categories' %}" class="hover:text-white transition-colors">All services</a></li>
-          <li><a href="{% url 'accounts:register' %}" class="hover:text-white transition-colors">Create account</a></li>
+          <li><a href="{% url 'workers:search' %}" class="hover:text-[var(--sv-accent)] transition-colors">Find Workers</a></li>
+          <li><a href="{% url 'services:categories' %}" class="hover:text-[var(--sv-accent)] transition-colors">Services</a></li>
+          <li><a href="{% url 'dashboard:landing' %}#sectors" class="hover:text-[var(--sv-accent)] transition-colors">Greater Noida sectors</a></li>
+          <li><a href="{% url 'accounts:register' %}" class="hover:text-[var(--sv-accent)] transition-colors">Sign up</a></li>
         </ul>
       </div>
 
-      <div class="lg:col-span-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Providers</h3>
+      <div class="lg:col-span-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-ink)] mb-3">Skilled Workers</h3>
         <ul class="space-y-2 text-sm">
-          <li><a href="{% url 'accounts:register' %}?role=worker" class="hover:text-white transition-colors">Join Sahayvo</a></li>
-          <li><a href="{% url 'dashboard:trust_explained' %}" class="hover:text-white transition-colors">How scores work</a></li>
-          <li><a href="{% url 'accounts:login' %}" class="hover:text-white transition-colors">Provider login</a></li>
+          <li><a href="{% url 'accounts:register' %}?role=worker" class="hover:text-[var(--sv-accent)] transition-colors">Join as a Worker</a></li>
+          <li><a href="{% url 'dashboard:landing' %}#trust-ratings" class="hover:text-[var(--sv-accent)] transition-colors">How ratings work</a></li>
+          <li><a href="{% url 'dashboard:landing' %}#for-workers" class="hover:text-[var(--sv-accent)] transition-colors">For Workers</a></li>
+          <li><a href="{% url 'accounts:login' %}" class="hover:text-[var(--sv-accent)] transition-colors">Worker login</a></li>
         </ul>
       </div>
 
-      <div class="lg:col-span-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Platform Integrity</h3>
+      <div class="lg:col-span-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--sv-ink)] mb-3">Greater Noida</h3>
         <p class="text-sm leading-relaxed">
-          Sahayvo ranks local service providers using transparent, booking-verified evidence — never paid placements.
-          Prices shown are indicative and verified reviews come strictly from completed bookings.
+          0% commission on direct Cash or UPI bookings. Reviews come only from completed jobs, and ID documents stay private.
         </p>
       </div>
     </div>
 
-    <div class="mt-10 pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="mt-10 pt-6 border-t border-[var(--sv-line)] flex flex-wrap items-center justify-between gap-3 text-xs">
       <span>&copy; {% now "Y" %} Sahayvo · Greater Noida, Uttar Pradesh</span>
-      <span>Rule-based, explainable Trust Scores — no hidden algorithms.</span>
+      <span>Built on real bookings — never paid ads.</span>
     </div>
   </div>
 </footer>

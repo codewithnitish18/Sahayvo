@@ -2,19 +2,19 @@
 {% with wt=field.field.widget.input_type %}
 <div class="mb-4">
   {% if wt == "checkbox" %}
-    <label for="{{ field.id_for_label }}" class="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--sv-ink-900)] cursor-pointer">
-      <input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %} class="w-4 h-4 rounded border-[var(--sv-line-strong)] accent-[var(--sv-forest-700)]">
+    <label for="{{ field.id_for_label }}" class="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--sv-ink)] cursor-pointer">
+      <input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %} class="w-4 h-4 rounded border-[var(--sv-line-strong)] accent-[var(--sv-accent)]">
       <span>{{ field.label }}</span>
     </label>
   {% else %}
-    <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-[var(--sv-ink-700)] mb-1.5">
-      {{ field.label }}{% if field.field.required %} <span class="text-[#B91C1C]" aria-hidden="true">*</span>{% endif %}
+    <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-[var(--sv-ink-soft)] mb-1.5">
+      {{ field.label }}{% if field.field.required %} <span class="text-[var(--sv-accent)]" aria-hidden="true">*</span>{% endif %}
     </label>
     {{ field }}
   {% endif %}
 
   {% if field.help_text %}
-    <div id="{{ field.id_for_label }}_help" class="text-xs text-[var(--sv-ink-500)] mt-1.5">{{ field.help_text|safe }}</div>
+    <div id="{{ field.id_for_label }}_help" class="text-xs text-[var(--sv-muted)] mt-1.5">{{ field.help_text|safe }}</div>
   {% endif %}
 
   {% if field.errors %}

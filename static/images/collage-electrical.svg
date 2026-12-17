@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" fill="none">
+  <rect width="400" height="420" fill="#FFF4ED"/>
+  <circle cx="320" cy="80" r="95" fill="#FDE2D5"/>
+  <circle cx="80" cy="360" r="110" fill="#FCECE4"/>
+  <!-- Wall panel / switchboard illustration -->
+  <rect x="85" y="105" width="230" height="175" rx="22" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="3"/>
+  <rect x="112" y="135" width="76" height="112" rx="14" fill="#FAF8F5" stroke="#D6D3D1" stroke-width="2.5"/>
+  <rect x="132" y="160" width="36" height="58" rx="8" fill="#18181B"/>
+  <rect x="139" y="170" width="22" height="18" rx="4" fill="#C84B31"/>
+  <!-- Lightning bolt & tested badge -->
+  <circle cx="252" cy="188" r="42" fill="#FDF0ED"/>
+  <path d="M256 162l-22 29h17l-4 27 22-29h-17l4-27z" fill="#C84B31"/>
+  <rect x="108" y="308" width="184" height="36" rx="18" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="2"/>
+  <circle cx="132" cy="326" r="7" fill="#0F766E"/>
+  <rect x="150" y="321" width="114" height="10" rx="5" fill="#18181B" opacity="0.8"/>
+</svg>

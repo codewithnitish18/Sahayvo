@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.models import Notification, Role, UserRole
 from apps.accounts.notifications import notify, notify_admins
-from apps.services.models import ServiceArea
+from apps.services.models import City, Locality
 
 User = get_user_model()
 PASSWORD = "StrongPass!123"
@@ -40,7 +40,10 @@ class CustomUserTests(TestCase):
         self.assertTrue(user.check_password(PASSWORD))
 
     def test_single_account_holds_both_customer_and_worker_roles(self):
-        area = ServiceArea.objects.create(name="Alpha I", zone="Alpha", pincode="201310")
+        city = City.objects.create(name="Greater Noida", slug="greater-noida")
+        area = Locality.objects.create(
+            city=city, name="Alpha 1", slug="alpha-1", zone="Central Sectors", pincode="201310"
+        )
         user = User.objects.create_user(
             email="dual@sahayvo.test",
             password=PASSWORD,
@@ -77,7 +80,10 @@ class CustomUserTests(TestCase):
 
 class RegistrationAndAuthTests(TestCase):
     def test_register_new_customer_and_worker(self):
-        area = ServiceArea.objects.create(name="Beta I", zone="Beta", pincode="201310")
+        city = City.objects.create(name="Greater Noida", slug="greater-noida")
+        area = Locality.objects.create(
+            city=city, name="Beta 1", slug="beta-1", zone="Central Sectors", pincode="201310"
+        )
         resp = self.client.post(reverse("accounts:register"), registration_data(locality=area.pk))
         self.assertRedirects(resp, reverse("dashboard:customer"), fetch_redirect_response=False)
 
@@ -122,7 +128,8 @@ class RegistrationAndAuthTests(TestCase):
         self.assertEqual(get_resp.status_code, 200)
         self.assertContains(get_resp, "Welcome back")
         self.assertContains(get_resp, 'name="next" value="/admin-dashboard/"')
-        self.assertNotContains(get_resp, "Listed providers")
+        self.assertNotContains(get_resp, 'id="hero-title"')
+        self.assertNotContains(get_resp, "Listed specialists")
 
         post_resp = self.client.post(
             reverse("accounts:login"),
@@ -153,7 +160,10 @@ class RegistrationAndAuthTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_profile_update_and_password_change(self):
-        area = ServiceArea.objects.create(name="Gamma I", zone="Gamma", pincode="201310")
+        city = City.objects.create(name="Greater Noida", slug="greater-noida")
+        area = Locality.objects.create(
+            city=city, name="Gamma 1", slug="gamma-1", zone="Central Sectors", pincode="201310"
+        )
         user = User.objects.create_user(email="cust@sahayvo.test", password=PASSWORD, first_name="Old")
         user.add_role(Role.CUSTOMER)
         self.client.force_login(user)

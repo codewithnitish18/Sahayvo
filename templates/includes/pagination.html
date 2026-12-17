@@ -4,27 +4,27 @@
   <ul class="inline-flex items-center gap-1.5 text-sm">
     {% if page.has_previous %}
       <li>
-        <a href="?{% query_replace page=page.previous_page_number %}" class="px-3.5 py-2 rounded-lg border border-[var(--sv-line)] bg-[var(--sv-surface)] text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)] font-medium">Previous</a>
+        <a href="?{% query_replace page=page.previous_page_number %}" class="px-3.5 py-2 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface)] text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)] font-medium">Previous</a>
       </li>
     {% else %}
       <li>
-        <span class="px-3.5 py-2 rounded-lg border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] text-[var(--sv-ink-500)] opacity-60">Previous</span>
+        <span class="px-3.5 py-2 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] text-[var(--sv-muted)] opacity-60">Previous</span>
       </li>
     {% endif %}
 
     <li>
-      <span class="px-3.5 py-2 text-xs font-semibold text-[var(--sv-ink-500)] tabular-nums">
+      <span class="px-3.5 py-2 text-xs font-semibold text-[var(--sv-muted)] font-mono-num">
         Page {{ page.number }} of {{ page.paginator.num_pages }}
       </span>
     </li>
 
     {% if page.has_next %}
       <li>
-        <a href="?{% query_replace page=page.next_page_number %}" class="px-3.5 py-2 rounded-lg border border-[var(--sv-line)] bg-[var(--sv-surface)] text-[var(--sv-ink-900)] hover:bg-[var(--sv-surface-sunken)] font-medium">Next</a>
+        <a href="?{% query_replace page=page.next_page_number %}" class="px-3.5 py-2 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface)] text-[var(--sv-ink)] hover:bg-[var(--sv-surface-sunken)] font-medium">Next</a>
       </li>
     {% else %}
       <li>
-        <span class="px-3.5 py-2 rounded-lg border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] text-[var(--sv-ink-500)] opacity-60">Next</span>
+        <span class="px-3.5 py-2 rounded-xl border border-[var(--sv-line)] bg-[var(--sv-surface-sunken)] text-[var(--sv-muted)] opacity-60">Next</span>
       </li>
     {% endif %}
   </ul>

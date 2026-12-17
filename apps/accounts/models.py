@@ -55,12 +55,12 @@ class CustomUser(AbstractUser):
     last_name = models.CharField(max_length=150, blank=True)
     phone = models.CharField(max_length=15, blank=True, validators=[phone_validator])
     locality = models.ForeignKey(
-        "services.ServiceArea",
+        "services.Locality",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="residents",
-        help_text="Default Greater Noida locality used for service recommendations.",
+        help_text="Default locality used for service recommendations.",
     )
 
     USERNAME_FIELD = "email"

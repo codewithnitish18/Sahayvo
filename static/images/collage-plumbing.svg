@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" fill="none">
+  <rect width="400" height="340" fill="#ECFDF5"/>
+  <circle cx="315" cy="270" r="95" fill="#D1FAE5"/>
+  <circle cx="70" cy="65" r="80" fill="#CCFBF1"/>
+  <!-- Mixer tap & pipe fitting -->
+  <rect x="75" y="195" width="250" height="44" rx="14" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="3"/>
+  <path d="M165 195v-64c0-26 21-47 47-47h22c24 0 44 20 44 44v14h-32v-12c0-7-6-13-13-13h-20c-8 0-15 7-15 15v63h-33z" fill="#0F766E"/>
+  <path d="M262 156c0 12-10 22-16 22s-16-10-16-22 16-26 16-26 16 14 16 26z" fill="#2DD4BF"/>
+  <!-- Wrench detail -->
+  <circle cx="122" cy="120" r="34" fill="#FFFFFF" stroke="#CCFBF1" stroke-width="3"/>
+  <path d="M111 131l22-22" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="111" cy="131" r="7" fill="#C84B31"/>
+</svg>

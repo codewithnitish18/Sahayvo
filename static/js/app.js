@@ -1,9 +1,11 @@
 /**
- * Sahayvo minimal client helpers:
- * - Persistent light/dark theme toggle (dark default)
- * - Accessible mobile navigation drawer toggle
- * - Dropdown menus & dismissible alert messages
- * - HTMX CSRF token injection
+ * Sahayvo client interactions:
+ * - Light-first theme toggle (Warm Chalk default / clean neutral Dark mode)
+ * - Mobile slide-over drawer & dropdown menus
+ * - Hero collage live motion + video Pause/Play toggle & sector ticker
+ * - Expandable 100-point Trust Score breakdown drawer
+ * - Tap-to-read FAQ accordion
+ * - HTMX automatic CSRF header injection
  */
 (function () {
   const THEME_KEY = "sahayvo-theme";
@@ -18,13 +20,10 @@
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
     });
-    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-set") === theme ? "true" : "false");
-    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    const current = document.documentElement.getAttribute("data-theme") || "light";
     applyTheme(current);
 
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
@@ -34,13 +33,7 @@
       });
     });
 
-    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyTheme(btn.getAttribute("data-theme-set"));
-      });
-    });
-
-    // Mobile drawer toggle
+    // Mobile drawer
     const drawer = document.getElementById("sv-mobile-drawer");
     const openBtn = document.getElementById("sv-mobile-menu-open");
     const closeBtn = document.getElementById("sv-mobile-menu-close");
@@ -57,7 +50,7 @@
       });
     }
 
-    // Simple dropdown menus
+    // Dropdown menus
     document.querySelectorAll("[data-dropdown-toggle]").forEach((trigger) => {
       const targetId = trigger.getAttribute("data-dropdown-toggle");
       const menu = document.getElementById(targetId);
@@ -82,6 +75,94 @@
       btn.addEventListener("click", () => {
         const alert = btn.closest("[role='alert']");
         if (alert) alert.remove();
+      });
+    });
+
+    // Hero collage motion + optional video Pause/Play toggle & sector ticker
+    const collage = document.getElementById("sv-hero-collage");
+    const heroVideo = document.getElementById("sv-hero-video");
+    const motionBtn = document.getElementById("sv-hero-motion-toggle");
+    const motionLabel = document.getElementById("sv-hero-motion-label");
+    const tickerEl = document.getElementById("sv-live-sector-ticker");
+
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let paused = prefersReduced;
+
+    if (collage) {
+      if (paused) {
+        collage.classList.add("sv-collage-paused");
+        if (heroVideo && !heroVideo.paused) heroVideo.pause();
+        if (motionLabel) motionLabel.textContent = "Play motion";
+        if (motionBtn) motionBtn.setAttribute("aria-pressed", "true");
+      }
+
+      if (heroVideo) {
+        heroVideo.addEventListener("error", () => {
+          heroVideo.classList.add("hidden");
+          if (motionBtn) motionBtn.classList.add("hidden");
+        });
+      }
+
+      if (motionBtn) {
+        motionBtn.addEventListener("click", () => {
+          paused = !paused;
+          collage.classList.toggle("sv-collage-paused", paused);
+          if (heroVideo) {
+            if (paused) {
+              heroVideo.pause();
+            } else {
+              heroVideo.play().catch(() => {});
+            }
+          }
+          if (motionLabel) motionLabel.textContent = paused ? "Play motion" : "Pause motion";
+          motionBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+        });
+      }
+
+      if (tickerEl && !prefersReduced) {
+        const spots = [
+          "Alpha 1 · ID Verified",
+          "Pari Chowk · Cash / UPI",
+          "Beta 2 · Same-Day Visit",
+          "Gaur City 1 · Booking Rated",
+        ];
+        let idx = 0;
+        window.setInterval(() => {
+          if (paused) return;
+          idx = (idx + 1) % spots.length;
+          tickerEl.style.opacity = "0";
+          window.setTimeout(() => {
+            tickerEl.textContent = spots[idx];
+            tickerEl.style.opacity = "1";
+          }, 220);
+        }, 3200);
+      }
+    }
+
+    // Expandable 100-point Trust Score weights drawer
+    const scoreDrawerBtn = document.getElementById("sv-score-drawer-toggle");
+    const scoreDrawerPanel = document.getElementById("sv-score-drawer-panel");
+    const scoreDrawerIcon = document.getElementById("sv-score-drawer-icon");
+    if (scoreDrawerBtn && scoreDrawerPanel) {
+      scoreDrawerBtn.addEventListener("click", () => {
+        const expanded = scoreDrawerBtn.getAttribute("aria-expanded") === "true";
+        scoreDrawerBtn.setAttribute("aria-expanded", expanded ? "false" : "true");
+        scoreDrawerPanel.classList.toggle("hidden", expanded);
+        if (scoreDrawerIcon) scoreDrawerIcon.classList.toggle("rotate-180", !expanded);
+      });
+    }
+
+    // Accessible FAQ accordion
+    document.querySelectorAll("[data-faq-trigger]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panelId = btn.getAttribute("aria-controls");
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", expanded ? "false" : "true");
+        panel.classList.toggle("hidden", expanded);
+        const icon = btn.querySelector("[data-faq-icon]");
+        if (icon) icon.classList.toggle("rotate-180", !expanded);
       });
     });
   });
